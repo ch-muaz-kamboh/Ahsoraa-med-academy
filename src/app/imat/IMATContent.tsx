@@ -176,24 +176,26 @@ export default function IMATContent() {
       console.warn('CRM addLead notice:', err);
     }
 
-    // 3. Supabase cloud sync
+    // 3. Supabase cloud sync via server API
     try {
-      const { createClient } = await import('@/lib/supabase/client');
-      const supabase = createClient();
-      await supabase.from('leads').insert([
-        {
+      await fetch('/api/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
           name: candidateName,
           email,
           phone: null,
           target_exam: 'IMAT 2027',
           target_country: 'Italy',
           academic_background: 'Starter Kit Download',
+          source: 'IMAT Starter Kit Download',
+          type: 'subscriber',
           status: 'new',
           notes: 'Subscribed for Free IMAT Starter Kit & Formula Book',
-        },
-      ]);
+        }),
+      });
     } catch (err) {
-      console.warn('Supabase kit sync notice:', err);
+      console.warn('Starter kit API sync notice:', err);
     }
 
     // 4. Dispatch browser events for instant Admin Portal sync

@@ -14,8 +14,8 @@ export const ACADEMY_PACKAGES: CoursePackage[] = [
   {
     id: 'ascend',
     name: 'Ahsora IMAT Ascend',
-    price: '€299',
-    numericPrice: 299,
+    price: '€79',
+    numericPrice: 79,
     period: 'one-time',
     popular: true,
     badge: 'MOST POPULAR',
@@ -31,8 +31,8 @@ export const ACADEMY_PACKAGES: CoursePackage[] = [
   {
     id: 'mastery',
     name: 'Ahsora IMAT Mastery',
-    price: '€499',
-    numericPrice: 499,
+    price: '€235',
+    numericPrice: 235,
     period: 'one-time',
     badge: 'RECOMMENDED FOR TOP RANK',
     description: 'Interactive live classes, priority 1-on-1 doubt clearing & strategy',
@@ -48,8 +48,8 @@ export const ACADEMY_PACKAGES: CoursePackage[] = [
   {
     id: 'elite',
     name: 'Ahsora MedPath Elite',
-    price: '€799',
-    numericPrice: 799,
+    price: '€699',
+    numericPrice: 699,
     period: 'one-time',
     badge: 'FULL MENTORSHIP & VISA',
     description: 'All-inclusive 1-on-1 mentorship, university application & visa support',

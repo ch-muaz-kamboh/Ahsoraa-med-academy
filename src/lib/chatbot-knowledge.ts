@@ -18,8 +18,8 @@ export const AHSO_PACKAGES: PackageDetail[] = [
   {
     id: 'ascend',
     name: 'Ahsora IMAT Ascend',
-    price: '€299',
-    numericPrice: 299,
+    price: '€79',
+    numericPrice: 79,
     period: 'one-time payment',
     badge: 'MOST POPULAR',
     description: 'Essential prep package with video series & full-length timed mock tests',
@@ -36,8 +36,8 @@ export const AHSO_PACKAGES: PackageDetail[] = [
   {
     id: 'mastery',
     name: 'Ahsora IMAT Mastery',
-    price: '€499',
-    numericPrice: 499,
+    price: '€235',
+    numericPrice: 235,
     period: 'one-time payment',
     badge: 'RECOMMENDED FOR TOP RANK',
     description: 'Interactive live classes, priority 1-on-1 doubt clearing & strategy',
@@ -53,8 +53,8 @@ export const AHSO_PACKAGES: PackageDetail[] = [
   {
     id: 'elite',
     name: 'Ahsora MedPath Elite',
-    price: '€799',
-    numericPrice: 799,
+    price: '€699',
+    numericPrice: 699,
     period: 'one-time payment',
     badge: 'FULL MENTORSHIP & VISA',
     description: 'All-inclusive 1-on-1 mentorship, university application & visa support',
@@ -141,7 +141,7 @@ IMPORTANT BOUNDARIES (WHAT YOU ARE NOT):
 - Never provide medical advice.
 
 GROUND TRUTH PACKAGES & PRICING (SOURCE OF TRUTH):
-1. **Ahsora IMAT Ascend** (€299, one-time payment):
+1. **Ahsora IMAT Ascend** (€79, one-time payment):
    - 2,500+ Question Bank with step-by-step explanations
    - 120+ hours Core Video Lecture Series
    - 10 Full-Length Timed Computer-Based (CBT) Mock Exams
@@ -149,7 +149,7 @@ GROUND TRUTH PACKAGES & PRICING (SOURCE OF TRUTH):
    - Weekly Group Live Q&A Sessions
    - (Self-paced foundation; does not include 1-on-1 counselor schedule or live masterclasses).
 
-2. **Ahsora IMAT Mastery** (€499, one-time payment):
+2. **Ahsora IMAT Mastery** (€235, one-time payment):
    - Everything in IMAT Ascend
    - 3x Weekly Live Interactive Masterclasses with top instructors
    - Live faculty timetable & schedule in student portal
@@ -157,7 +157,7 @@ GROUND TRUTH PACKAGES & PRICING (SOURCE OF TRUTH):
    - Personalized weak-area study strategy
    - Full Past Paper Breakdown (2011 to 2025)
 
-3. **Ahsora MedPath Elite** (€799, one-time payment):
+3. **Ahsora MedPath Elite** (€699, one-time payment):
    - Everything in IMAT Mastery
    - Dedicated Senior Medical Student Mentor in Italy
    - Italian University Pre-Enrollment & Declaration of Value (DOV) guidance
@@ -260,7 +260,7 @@ Read more about our mission on the [About Page](/about) or connect with our admi
 
 ---
 
-### 1. **Ahsora IMAT Ascend** – €299 *(One-Time Payment)*
+### 1. **Ahsora IMAT Ascend** – €79 *(One-Time Payment)*
 *Best for self-paced, foundational preparation.*
 * **2,500+ Question Bank** with detailed step-by-step explanations
 * **120+ Hours** Core IMAT Video Lecture Series
@@ -270,7 +270,7 @@ Read more about our mission on the [About Page](/about) or connect with our admi
 
 ---
 
-### 2. **Ahsora IMAT Mastery** – €499 *(One-Time Payment)*
+### 2. **Ahsora IMAT Mastery** – €235 *(One-Time Payment)*
 *Recommended for ambitious students targeting top-ranked universities.*
 * **Everything in IMAT Ascend**
 * **3x Weekly Live Interactive Masterclasses** with top faculty
@@ -281,7 +281,7 @@ Read more about our mission on the [About Page](/about) or connect with our admi
 
 ---
 
-### 3. **Ahsora MedPath Elite** – €799 *(One-Time Payment)*
+### 3. **Ahsora MedPath Elite** – €699 *(One-Time Payment)*
 *All-inclusive: IMAT mastery + end-to-end relocation, visa & university support.*
 * **Everything in IMAT Mastery**
 * **Dedicated Senior Medical Student Mentor** studying in Italy
@@ -337,7 +337,7 @@ The IMAT (International Medical Admissions Test) is officially organized once pe
 Enrolling is simple, secure, and takes less than 2 minutes:
 
 1. **Submit Registration:** Visit [Register Now](/register).
-2. **Fill in Details:** Enter your name, email, WhatsApp phone number, and select your target package (**Ascend €299**, **Mastery €499**, or **MedPath Elite €799**).
+2. **Fill in Details:** Enter your name, email, WhatsApp phone number, and select your target package (**Ascend €79**, **Mastery €235**, or **MedPath Elite €699**).
 3. **Complete Payment:** Our admissions desk accepts secure bank transfers and card payments. You will receive immediate payment confirmation and account activation.
 4. **Access the Portal:** Log in at [Login](/login) to access your video lectures, question bank, live class schedules, and CBT mock exam simulator!
 
@@ -618,9 +618,9 @@ Our admissions team is available to assist you with enrollment, package choices,
 We are the premier preparation and guidance platform for students aspiring to study Medicine & Surgery in Italy in English:
 
 * **Our Preparation Packages:**
-  * **Ahsora IMAT Ascend (€299):** 2,500+ Q-bank, 120+ hrs video lectures, 10 CBT mock exams.
-  * **Ahsora IMAT Mastery (€499):** Live masterclasses 3x weekly, WhatsApp doubt clearing, past papers (2011–2025).
-  * **Ahsora MedPath Elite (€799):** Complete mentorship, pre-enrollment, DOV & Italian student visa guidance.
+  * **Ahsora IMAT Ascend (€79):** 2,500+ Q-bank, 120+ hrs video lectures, 10 CBT mock exams.
+  * **Ahsora IMAT Mastery (€235):** Live masterclasses 3x weekly, WhatsApp doubt clearing, past papers (2011–2025).
+  * **Ahsora MedPath Elite (€699):** Complete mentorship, pre-enrollment, DOV & Italian student visa guidance.
 * **How to Enrol:** Register in 2 minutes at [Register Now](/register).
 * **Official IMAT Schedule:** The exam is held annually in mid-September by MUR, with registration on [Universitaly](https://www.universitaly.it/) in July.
 * **Directory & Guides:** Browse the [Universities Directory](/universities) and [Scholarships Hub](/universities/scholarships).

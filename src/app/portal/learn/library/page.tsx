@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAppStore } from '@/lib/store';
 import {
   Library,
@@ -20,11 +20,27 @@ import {
 import { LibraryResource } from '@/types';
 
 export default function StudentLibraryPage() {
-  const { libraryResources } = useAppStore();
+  const { libraryResources, currentUser } = useAppStore();
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedSubject, setSelectedSubject] = useState<string>('all');
   const [viewingResource, setViewingResource] = useState<LibraryResource | null>(null);
+
+  const isResourceReadOnly = (res: LibraryResource | null) =>
+    Boolean(res && (res.allowDownload === false || res.accessMode === 'read_only'));
+
+  // Block Save/Print keyboard shortcuts while viewing a Read-Only resource
+  useEffect(() => {
+    if (!isResourceReadOnly(viewingResource)) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 's' || e.key.toLowerCase() === 'p')) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown, true);
+    return () => window.removeEventListener('keydown', handleKeyDown, true);
+  }, [viewingResource]);
 
   const categories: LibraryResource['category'][] = ['Book', 'PDF Notes', 'Formula Sheet', 'Past Paper'];
   const subjects = Array.from(new Set(libraryResources.map((r) => r.subject)));
@@ -223,7 +239,7 @@ export default function StudentLibraryPage() {
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(360px, 1fr))', gap: '20px' }}>
           {filteredResources.map((item) => {
-            const isReadOnly = item.allowDownload === false || item.accessMode === 'read_only';
+            const isReadOnly = isResourceReadOnly(item);
             return (
               <div
                 key={item.id}
@@ -456,14 +472,14 @@ export default function StudentLibraryPage() {
                     width: '40px',
                     height: '40px',
                     borderRadius: '10px',
-                    backgroundColor: viewingResource.allowDownload === false ? '#FEF3C7' : '#ECFDF5',
+                    backgroundColor: isResourceReadOnly(viewingResource) ? '#FEF3C7' : '#ECFDF5',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     flexShrink: 0,
                   }}
                 >
-                  {viewingResource.allowDownload === false ? (
+                  {isResourceReadOnly(viewingResource) ? (
                     <Lock size={20} color="#B45309" />
                   ) : (
                     <BookOpen size={20} color="#059669" />
@@ -495,7 +511,7 @@ export default function StudentLibraryPage() {
                       </>
                     )}
                     <span>•</span>
-                    {viewingResource.allowDownload === false ? (
+                    {isResourceReadOnly(viewingResource) ? (
                       <span style={{ color: '#B45309', fontWeight: 700 }}>🔒 Read-Only Document</span>
                     ) : (
                       <span style={{ color: '#059669', fontWeight: 700 }}>📥 Download Allowed</span>
@@ -506,7 +522,7 @@ export default function StudentLibraryPage() {
 
               {/* Header Right Actions */}
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                {viewingResource.allowDownload !== false && (
+                {!isResourceReadOnly(viewingResource) && (
                   <a
                     href={viewingResource.fileUrl}
                     download
@@ -554,11 +570,17 @@ export default function StudentLibraryPage() {
                 position: 'relative',
                 display: 'flex',
                 flexDirection: 'column',
+                userSelect: isResourceReadOnly(viewingResource) ? 'none' : 'auto',
               }}
-              onContextMenu={viewingResource.allowDownload === false ? (e) => e.preventDefault() : undefined}
+              onContextMenu={isResourceReadOnly(viewingResource) ? (e) => e.preventDefault() : undefined}
             >
               <iframe
-                src={`${viewingResource.fileUrl}${viewingResource.allowDownload === false ? '#toolbar=0&navpanes=0' : ''}`}
+                src={
+                  isResourceReadOnly(viewingResource)
+                    ? `/api/library/view?url=${encodeURIComponent(viewingResource.fileUrl)}&readOnly=1#toolbar=0&navpanes=0`
+                    : viewingResource.fileUrl
+                }
+                sandbox={isResourceReadOnly(viewingResource) ? 'allow-scripts allow-same-origin' : undefined}
                 title={viewingResource.title}
                 style={{
                   width: '100%',
@@ -567,6 +589,26 @@ export default function StudentLibraryPage() {
                   backgroundColor: '#FFFFFF',
                 }}
               />
+              {isResourceReadOnly(viewingResource) && (
+                <div
+                  style={{
+                    position: 'absolute',
+                    bottom: '12px',
+                    right: '24px',
+                    pointerEvents: 'none',
+                    backgroundColor: 'rgba(15, 23, 42, 0.72)',
+                    color: '#FDE68A',
+                    padding: '5px 12px',
+                    borderRadius: '8px',
+                    fontSize: '0.72rem',
+                    fontWeight: 700,
+                    letterSpacing: '0.03em',
+                    border: '1px solid rgba(251, 191, 36, 0.35)',
+                  }}
+                >
+                  🔒 PROTECTED VIEWER • {currentUser?.email || 'STUDENT'} • DOWNLOAD DISABLED
+                </div>
+              )}
             </div>
           </div>
         </div>

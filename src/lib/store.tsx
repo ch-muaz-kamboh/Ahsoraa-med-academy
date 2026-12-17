@@ -122,6 +122,7 @@ interface AppContextType {
   registerStaffAccount: (data: Omit<StaffAccountRequest, 'id' | 'createdAt' | 'status' | 'isActive'>) => { success: boolean; message: string };
   approveStaffAccount: (id: string) => void;
   declineStaffAccount: (id: string, reason?: string) => void;
+  deleteStaffAccount: (id: string, email?: string) => Promise<void>;
   updateStaffPermissions: (staffId: string, permissions: StaffPermission[]) => void;
   loginStaffAccount: (email: string, password?: string) => { success: boolean; message: string; status?: StaffAccountStatus };
   logoutStaffAccount: () => void;
@@ -2017,6 +2018,32 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     });
   };
 
+  const deleteStaffAccount = async (id: string, email?: string) => {
+    try {
+      await fetch(`/api/staff/auth?id=${encodeURIComponent(id)}&email=${encodeURIComponent(email || '')}`, {
+        method: 'DELETE',
+      });
+    } catch (err) {
+      console.warn('Staff delete API warning:', err);
+    }
+    setStaffAccounts((prev) => {
+      const updated = prev.filter((a) => a.id !== id && (!email || a.email.toLowerCase() !== email.toLowerCase()));
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('ahsora_staffAccounts', JSON.stringify(updated));
+        try {
+          const deletedRaw = localStorage.getItem('ahsora_deleted_staff_ids');
+          const deletedList: string[] = deletedRaw ? JSON.parse(deletedRaw) : [];
+          if (!deletedList.includes(id)) deletedList.push(id);
+          if (email && !deletedList.includes(email.toLowerCase())) deletedList.push(email.toLowerCase());
+          localStorage.setItem('ahsora_deleted_staff_ids', JSON.stringify(deletedList));
+        } catch {}
+        window.dispatchEvent(new Event('storage'));
+        window.dispatchEvent(new CustomEvent('ahsora_staff_updated'));
+      }
+      return updated;
+    });
+  };
+
   const updateStaffPermissions = (staffId: string, permissions: StaffPermission[]) => {
     setStaffAccounts((prev) => {
       const updated = prev.map((a) => (a.id === staffId ? { ...a, permissions } : a));
@@ -2263,6 +2290,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         registerStaffAccount,
         approveStaffAccount,
         declineStaffAccount,
+        deleteStaffAccount,
         updateStaffPermissions,
         loginStaffAccount,
         logoutStaffAccount,

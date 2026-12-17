@@ -433,8 +433,8 @@ export default function CoursesContent() {
 
     if (!found) {
       const orig = (id === 'ascent' || id === 'ascend') ? '€399' : id === 'mastery' ? '€649' : '€999';
-      const sale = (id === 'ascent' || id === 'ascend') ? '€299' : id === 'mastery' ? '€499' : '€799';
-      const badge = (id === 'ascent' || id === 'ascend') ? '25% OFF' : id === 'mastery' ? '23% OFF' : '20% OFF';
+      const sale = (id === 'ascent' || id === 'ascend') ? '€79' : id === 'mastery' ? '€235' : '€699';
+      const badge = (id === 'ascent' || id === 'ascend') ? '80% OFF' : id === 'mastery' ? '64% OFF' : '30% OFF';
       return { price: sale, originalPrice: orig, badge, isAvailable: true, disabledNotice };
     }
     return {
@@ -456,7 +456,7 @@ export default function CoursesContent() {
       badge: null,
       tagline: 'Start with Confidence.',
       desc: 'For students who want to prepare independently with a structured, proven system.',
-      price: '$299',
+      price: '€79',
       features: [
         'Portal access upto 12 months',
         'Complete Library access including Comprehensive Study Notes, Books, Solved past IMAT papers 2011-26, Formula sheets etc',
@@ -477,7 +477,7 @@ export default function CoursesContent() {
       badge: 'Most Popular',
       tagline: 'Prepare Without Compromise.',
       desc: 'For students who want structured preparation, live teaching and continuous support.',
-      price: '$499',
+      price: '€235',
       features: [
         'Live instructor-led classes upto 150 hours (all subjects) — complete IMAT Syllabus coverage',
         'Weekly Doubt Clarifications',
@@ -499,7 +499,7 @@ export default function CoursesContent() {
       badge: 'Recommended',
       tagline: 'Your Complete Journey.',
       desc: 'For students who want IMAT preparation plus university and admissions support.',
-      price: '$999',
+      price: '€699',
       features: [
         'Including Everything in Ascend + Mastery, plus:',
         'Comprehensive University application guidance & strategy',

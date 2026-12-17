@@ -49,26 +49,28 @@ export default function LeadCaptureModal({
       // 1. Add to local store for UI reactivity
       addLead(formData);
       
-      // 2. Import supabase client dynamically
-      const { createClient } = await import('@/lib/supabase/client');
-      const supabase = createClient();
-
-      // 3. Insert into Supabase table named 'leads'
-      const { error } = await supabase
-        .from('leads')
-        .insert([{
+      // 2. Persist to Supabase leads table via server API
+      const res = await fetch('/api/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
           name: formData.name,
           email: formData.email,
           phone: formData.phone,
           target_exam: formData.targetExam,
           target_country: formData.targetCountry,
           academic_background: formData.academicBackground,
-          status: 'new'
-        }]);
+          source: formData.source || 'Lead Capture Modal',
+          notes: formData.notes || '',
+          type: 'lead',
+          status: 'new',
+        }),
+      });
+      const json = await res.json();
 
-      if (error) {
-        console.error('Supabase error:', error.message, error.details, error.hint);
-        alert(`Database Error: ${error.message}. Please check your Supabase table and RLS policies.`);
+      if (!res.ok || !json.success) {
+        console.error('Leads API error:', json.error);
+        alert(`Database Error: ${json.error || 'Could not submit inquiry'}. Please try again.`);
         return; // Stop here, don't show success screen
       }
 

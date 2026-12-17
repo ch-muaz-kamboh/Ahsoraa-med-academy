@@ -19,6 +19,8 @@ import {
   Sparkles,
   ArrowRight,
   HelpCircle,
+  ShieldAlert,
+  FileCheck2,
 } from 'lucide-react';
 import { useAppStore } from '@/lib/store';
 import { createClient } from '@/lib/supabase/client';
@@ -634,6 +636,89 @@ export default function StudentAccountPage() {
         </div>
       </div>
 
+      {/* Agreement Acknowledgment Text */}
+      <div
+        style={{
+          backgroundColor: '#F0FDF4',
+          border: '1px solid #BBF7D0',
+          borderRadius: '14px',
+          padding: '16px 20px',
+          marginBottom: '18px',
+          display: 'flex',
+          alignItems: 'flex-start',
+          gap: '12px',
+        }}
+      >
+        <div
+          style={{
+            width: '32px',
+            height: '32px',
+            borderRadius: '8px',
+            backgroundColor: '#DCFCE7',
+            color: '#059669',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0,
+            marginTop: '2px',
+          }}
+        >
+          <FileCheck2 size={17} />
+        </div>
+        <p style={{ margin: 0, fontSize: '0.84rem', color: '#14532D', lineHeight: 1.55, fontWeight: 500 }}>
+          By registering and accessing the Ahsora Meds Academy Student Portal, you confirm that you have read, understood, and agreed to all{' '}
+          <Link href="/privacy-policy" style={{ color: '#059669', fontWeight: 700, textDecoration: 'underline' }}>
+            Privacy Policy
+          </Link>{' '}
+          terms,{' '}
+          <Link href="/terms" style={{ color: '#059669', fontWeight: 700, textDecoration: 'underline' }}>
+            Terms of Service
+          </Link>
+          , and Admission Disclaimers accepted at the time of registration.
+        </p>
+      </div>
+
+      {/* Red Copyright & Anti-Piracy Security Warning Box */}
+      <div
+        style={{
+          backgroundColor: '#FEF2F2',
+          border: '1.5px solid #FECACA',
+          borderLeft: '5px solid #DC2626',
+          borderRadius: '14px',
+          padding: '20px 22px',
+          marginBottom: '22px',
+          display: 'flex',
+          alignItems: 'flex-start',
+          gap: '14px',
+          boxShadow: '0 4px 12px rgba(220, 38, 38, 0.06)',
+        }}
+      >
+        <div
+          style={{
+            width: '36px',
+            height: '36px',
+            borderRadius: '10px',
+            backgroundColor: '#FEE2E2',
+            color: '#DC2626',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0,
+            marginTop: '2px',
+          }}
+        >
+          <ShieldAlert size={20} />
+        </div>
+        <div>
+          <div style={{ fontSize: '0.92rem', fontWeight: 800, color: '#991B1B', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+            Copyright &amp; Security Notice
+          </div>
+          <p style={{ margin: 0, fontSize: '0.85rem', color: '#B91C1C', lineHeight: 1.6, fontWeight: 600 }}>
+            Ahsora Meds Academy retains full copyright ownership over all portal materials, books, MCQs, and video lectures. Sharing your Student Portal login credentials (email/password) or distributing any course content outside this platform is strictly illegal. Our IT security system actively monitors for unauthorized logins and IP sharing; any violation will result in immediate, permanent account termination without refund and potential legal action.
+          </p>
+        </div>
+      </div>
+
       {/* Immutable Data Notice & Support Link */}
       <div
         style={{
@@ -716,3 +801,4 @@ export default function StudentAccountPage() {
     </div>
   );
 }
+

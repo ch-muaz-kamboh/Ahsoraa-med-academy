@@ -960,7 +960,7 @@ const PORTAL_TICKER_KEY = 'ahsora_cms_portal_ticker';
 
 const INITIAL_PORTAL_TICKER: PortalTickerConfig = {
   isActive: true,
-  speedSeconds: 45,
+  speedSeconds: 22,
   bgStyle: 'emerald',
   items: [
     { id: 'pt-1', text: '🎓 Full-Length IMAT 2027 CBT Mock Test #12 is now live in Mock Exams!', icon: '🎯' },
@@ -995,10 +995,21 @@ export function savePortalTickerConfig(config: PortalTickerConfig) {
 
 export async function syncPortalTickerFromSupabase(): Promise<PortalTickerConfig> {
   try {
+    if (typeof window !== 'undefined') {
+      const res = await fetch(`/api/cms/portal-ticker?t=${Date.now()}`, { cache: 'no-store' });
+      if (res.ok) {
+        const json = await res.json();
+        if (json?.success && json.config) {
+          const parsed: PortalTickerConfig = json.config;
+          savePortalTickerConfig(parsed);
+          return parsed;
+        }
+      }
+    }
     const supabase = createClient();
-    const { data, error } = await supabase.from('site_content').select('*').eq('id', 1).single();
-    if (!error && data && data.portal_ticker_config) {
-      const parsed: PortalTickerConfig = data.portal_ticker_config;
+    const { data, error } = await supabase.from('site_content').select('imat_ticker_config').eq('id', 2).maybeSingle();
+    if (!error && data && data.imat_ticker_config) {
+      const parsed: PortalTickerConfig = data.imat_ticker_config;
       savePortalTickerConfig(parsed);
       return parsed;
     }
@@ -1012,13 +1023,12 @@ export function updatePortalTickerConfig(config: PortalTickerConfig) {
   savePortalTickerConfig(config);
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent('ahsora_cms_portal_ticker_updated', { detail: config }));
-    const supabase = createClient();
-    supabase.from('site_content').upsert({
-      id: 1,
-      portal_ticker_config: config,
-      updated_at: new Date().toISOString(),
-    }).then(({ error }) => {
-      if (error) console.warn('Supabase portal ticker upsert notice:', error.message);
+    fetch('/api/cms/portal-ticker', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ config }),
+    }).catch((err) => {
+      console.warn('Portal ticker API save notice:', err);
     });
   }
 }
@@ -1417,7 +1427,7 @@ export function getPackagePriceDisplay(pkgId: string, fallbackPrice?: string): {
       badge: (found.isDiscountActive ?? true) ? (found.discountBadge || null) : null,
     };
   }
-  const defaultSale = targetId === 'ascend' ? '€299' : targetId === 'mastery' ? '€499' : '€799';
+  const defaultSale = targetId === 'ascend' ? '€79' : targetId === 'mastery' ? '€235' : '€699';
   const defaultOrig = targetId === 'ascend' ? '€399' : targetId === 'mastery' ? '€649' : '€999';
   const defaultBadge = targetId === 'ascend' ? '25% OFF' : targetId === 'mastery' ? '23% OFF' : '20% OFF';
   return {

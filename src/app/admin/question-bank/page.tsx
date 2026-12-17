@@ -163,19 +163,29 @@ export default function AdminQuestionBankPage() {
     setLoading(true);
     let allPool: QBQuestion[] = [];
 
-    // 1. Try Supabase ordered by newest created first
+    // 1. Fetch ALL rows from Supabase qb_questions (paginated beyond 1000-row REST cap)
     try {
-      let q = supabase.from('qb_questions').select('*').order('created_at', { ascending: false });
-      const { data, error } = await q;
-      if (!error && data && data.length > 0) {
-        allPool = data as QBQuestion[];
+      let from = 0;
+      const PAGE = 1000;
+      while (true) {
+        const { data, error } = await supabase
+          .from('qb_questions')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .range(from, from + PAGE - 1);
+        if (error || !data || data.length === 0) break;
+        allPool.push(...(data as QBQuestion[]));
+        if (data.length < PAGE) break;
+        from += PAGE;
+      }
+      if (allPool.length > 0) {
         try {
           localStorage.setItem('ahsora_local_qb_questions', JSON.stringify(allPool));
         } catch (e) {}
       }
     } catch (e) {}
 
-    // 2. Try LocalStorage synced cache
+    // 2. Fallback to LocalStorage cache only if Supabase returned nothing
     if (allPool.length === 0) {
       try {
         const cached = localStorage.getItem('ahsora_local_qb_questions');
@@ -185,22 +195,15 @@ export default function AdminQuestionBankPage() {
       } catch (e) {}
     }
 
-    // Filter out un-synced pre-bundled syllabus questions if docx sync was not performed by admin
-    const isDocxSynced = typeof window !== 'undefined' && localStorage.getItem('ahsora_qb_docx_synced') === 'true';
-    if (!isDocxSynced) {
-      allPool = allPool.filter((q) => {
-        // Keep all staff questions
-        if (q.source_reference && q.source_reference.startsWith('Staff:')) return true;
-        // Keep all questions with valid UUIDs (created in database by admin or staff)
-        if (q.id && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(q.id)) return true;
-        // Keep any questions that don't match the legacy pre-bundled docx IDs
-        if (q.id && !q.id.startsWith('qb-BIO-') && !q.id.startsWith('qb-CHEM-')) return true;
-        return false;
-      });
-      try {
-        localStorage.setItem('ahsora_local_qb_questions', JSON.stringify(allPool));
-      } catch (e) {}
-    }
+    // Deduplicate in-memory by normalized question_text so UI always matches unique DB records 1:1
+    const seenTexts = new Set<string>();
+    allPool = allPool.filter((q) => {
+      const key = (q.question_text || '').trim().toLowerCase();
+      if (!key) return false;
+      if (seenTexts.has(key)) return false;
+      seenTexts.add(key);
+      return true;
+    });
 
     // 4. Always prepend newly approved staff questions so they are instantly visible at the very top of page 1
     const publishedStaff = (staffQuestions || []).filter((sq) => sq.status === 'published');
@@ -268,49 +271,73 @@ export default function AdminQuestionBankPage() {
     try {
       localStorage.setItem('ahsora_qb_docx_synced', 'true');
     } catch (e) {}
-    const all820 = (importedQuestions as unknown as QBQuestion[]);
 
-    // 1. Save all 820 questions to LocalStorage
-    try {
-      localStorage.setItem('ahsora_local_qb_questions', JSON.stringify(all820));
-    } catch (e) {
-      console.error('LocalStorage write error:', e);
+    // Deduplicate importedQuestions internally first
+    const uniqueImportedMap = new Map<string, QBQuestion>();
+    for (const q of (importedQuestions as unknown as QBQuestion[])) {
+      const key = (q.question_text || '').trim().toLowerCase();
+      if (key && !uniqueImportedMap.has(key)) {
+        uniqueImportedMap.set(key, q);
+      }
     }
+    const uniqueImported = Array.from(uniqueImportedMap.values());
 
-    // 2. Set active pool state to all 820 questions
-    setQuestions(all820.slice(0, PAGE_SIZE));
-    setTotal(all820.length);
-
-    // 3. Attempt Supabase batch insert
+    // Fetch existing question texts from Supabase qb_questions to prevent duplicate inserts
     let dbSuccessCount = 0;
     let dbError = '';
+    const existingKeys = new Set<string>();
     try {
-      const BATCH_SIZE = 50;
-      for (let i = 0; i < all820.length; i += BATCH_SIZE) {
-        const batch = all820.slice(i, i + BATCH_SIZE).map(q => ({
-          subject: q.subject,
-          chapter: q.chapter || '',
-          topic: q.topic,
-          difficulty: q.difficulty,
-          question_text: q.question_text,
-          option_a: q.option_a,
-          option_b: q.option_b,
-          option_c: q.option_c,
-          option_d: q.option_d,
-          option_e: q.option_e || '',
-          correct_option: q.correct_option,
-          explanation: q.explanation || '',
-          source_reference: q.source_reference || '',
-          is_active: true,
-        }));
-
-        const { error } = await supabase
+      let from = 0;
+      const PAGE = 1000;
+      while (true) {
+        const { data, error } = await supabase
           .from('qb_questions')
-          .insert(batch);
-        if (!error) {
-          dbSuccessCount += batch.length;
-        } else {
+          .select('question_text')
+          .range(from, from + PAGE - 1);
+        if (error) {
           dbError = error.message;
+          break;
+        }
+        if (!data || data.length === 0) break;
+        for (const row of data) {
+          if (row.question_text) existingKeys.add(row.question_text.trim().toLowerCase());
+        }
+        if (data.length < PAGE) break;
+        from += PAGE;
+      }
+
+      const missingQuestions = uniqueImported.filter(
+        (q) => !existingKeys.has((q.question_text || '').trim().toLowerCase())
+      );
+
+      if (missingQuestions.length > 0) {
+        const BATCH_SIZE = 50;
+        for (let i = 0; i < missingQuestions.length; i += BATCH_SIZE) {
+          const batch = missingQuestions.slice(i, i + BATCH_SIZE).map(q => ({
+            subject: q.subject,
+            chapter: q.chapter || '',
+            topic: q.topic,
+            difficulty: q.difficulty,
+            question_text: q.question_text,
+            option_a: q.option_a,
+            option_b: q.option_b,
+            option_c: q.option_c,
+            option_d: q.option_d,
+            option_e: q.option_e || '',
+            correct_option: q.correct_option,
+            explanation: q.explanation || '',
+            source_reference: q.source_reference || '',
+            is_active: true,
+          }));
+
+          const { error } = await supabase
+            .from('qb_questions')
+            .insert(batch);
+          if (!error) {
+            dbSuccessCount += batch.length;
+          } else {
+            dbError = error.message;
+          }
         }
       }
     } catch (err: any) {
@@ -320,13 +347,16 @@ export default function AdminQuestionBankPage() {
     setSyncing(false);
 
     if (dbSuccessCount > 0) {
-      showToast(`✅ Synced ${dbSuccessCount} questions to database!`);
+      showToast(`✅ Added ${dbSuccessCount} new questions (duplicates skipped)!`);
     } else if (dbError) {
-      showToast(`📚 820 questions loaded locally (DB: ${dbError.slice(0, 35)})`);
+      showToast(`⚠️ Sync note: ${dbError.slice(0, 45)}`);
     } else {
-      showToast(`📚 820 questions loaded into Question Bank!`);
+      showToast(`✅ Question Bank is already 100% in sync (${existingKeys.size} unique questions in DB)!`);
     }
 
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('ahsora_qb_updated'));
+    }
     fetchQuestions();
   };
 

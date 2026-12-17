@@ -138,52 +138,43 @@ export default function PracticePage() {
     const fetchCounts = async () => {
       let allQuestions: { id?: string; subject: string; question_text?: string }[] = [];
       try {
-        const { data } = await supabase
-          .from('qb_questions')
-          .select('id, subject, question_text')
-          .eq('is_active', true);
-        if (data && data.length > 0) {
+        let from = 0;
+        const PAGE = 1000;
+        while (true) {
+          const { data, error } = await supabase
+            .from('qb_questions')
+            .select('id, subject, question_text')
+            .eq('is_active', true)
+            .range(from, from + PAGE - 1);
+          if (error || !data || data.length === 0) break;
           allQuestions.push(...data);
+          if (data.length < PAGE) break;
+          from += PAGE;
         }
       } catch (e) {}
 
-      // Merge local storage approved questions (filtering out un-synced legacy bundled docx items)
-      try {
-        const local = localStorage.getItem('ahsora_local_qb_questions');
-        if (local) {
-          const parsed = JSON.parse(local);
-          if (Array.isArray(parsed)) {
-            const isDocxSynced = typeof window !== 'undefined' && localStorage.getItem('ahsora_qb_docx_synced') === 'true';
-            parsed.forEach((q: any) => {
-              if (!isDocxSynced && q.id && (q.id.startsWith('qb-BIO-') || q.id.startsWith('qb-CHEM-'))) return;
-              if (q.subject && !allQuestions.some((existing: any) => existing.id === q.id || (existing.question_text && existing.question_text.trim() === (q.question_text || '').trim()))) {
-                allQuestions.push(q);
-              }
-            });
+      // Only fallback to local storage if Supabase returned 0 questions
+      if (allQuestions.length === 0) {
+        try {
+          const local = localStorage.getItem('ahsora_local_qb_questions');
+          if (local) {
+            const parsed = JSON.parse(local);
+            if (Array.isArray(parsed)) {
+              allQuestions.push(...parsed.filter((q: any) => q.subject));
+            }
           }
-        }
-      } catch (e) {}
-
-      // Merge published staff questions
-      try {
-        const staff = localStorage.getItem('ahsora_staffQuestions');
-        if (staff) {
-          const parsed = JSON.parse(staff);
-          if (Array.isArray(parsed)) {
-            parsed.filter((q: any) => q.status === 'published').forEach((q: any) => {
-              if (q.subject && !allQuestions.some((existing: any) => existing.id === q.id || (existing.question_text && existing.question_text.trim() === (q.question_text || '').trim()))) {
-                allQuestions.push(q);
-              }
-            });
-          }
-        }
-      } catch (e) {}
-
-      // If docx bank was explicitly synced by admin, include pool
-      const isDocxSynced = typeof window !== 'undefined' && localStorage.getItem('ahsora_qb_docx_synced') === 'true';
-      if (allQuestions.length === 0 && isDocxSynced) {
-        allQuestions = getPool();
+        } catch (e) {}
       }
+
+      // Deduplicate by question_text so counts match Admin Question Bank & DB 1:1
+      const seenTexts = new Set<string>();
+      allQuestions = allQuestions.filter((q) => {
+        const key = (q.question_text || '').trim().toLowerCase();
+        if (!key) return Boolean(q.id);
+        if (seenTexts.has(key)) return false;
+        seenTexts.add(key);
+        return true;
+      });
 
       const counts: Record<string, number> = {};
       allQuestions.forEach(q => {

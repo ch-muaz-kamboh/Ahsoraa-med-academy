@@ -1,6 +1,10 @@
 import { MetadataRoute } from 'next';
+import { createClient } from '@supabase/supabase-js';
 import { SITE_URL } from '@/lib/seo-constants';
 import { mockUniversities } from '@/lib/mock-data';
+
+export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const currentDate = new Date().toISOString();
@@ -119,8 +123,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.85,
   }));
 
-  // Dynamic Known News / Guide Slugs
-  const newsSlugs = [
+  // Dynamic Known News / Guide Slugs + Live Supabase CMS Blog Posts
+  const fallbackNewsSlugs = [
     'admissions-open-italy-2027',
     'score-60-plus-imat-guide',
     'top-5-italian-universities-2027',
@@ -129,11 +133,41 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     'student-visa-guide-italy-2027',
   ];
 
-  const newsRoutes: MetadataRoute.Sitemap = newsSlugs.map((slug) => ({
+  const slugMap = new Map<string, string>();
+  fallbackNewsSlugs.forEach((slug) => slugMap.set(slug, currentDate));
+
+  try {
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://couhzxvhzdipbffrkerf.supabase.co';
+    const supabaseKey =
+      process.env.SUPABASE_SERVICE_ROLE_KEY ||
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+      '';
+    if (supabaseUrl && supabaseKey) {
+      const supabase = createClient(supabaseUrl, supabaseKey, {
+        auth: { autoRefreshToken: false, persistSession: false },
+      });
+      const { data: cmsPosts } = await supabase
+        .from('news_posts')
+        .select('slug, created_at')
+        .order('created_at', { ascending: false });
+
+      if (cmsPosts && Array.isArray(cmsPosts)) {
+        for (const post of cmsPosts) {
+          if (post.slug) {
+            slugMap.set(post.slug, post.created_at || currentDate);
+          }
+        }
+      }
+    }
+  } catch (err) {
+    console.warn('Sitemap dynamic blog fetch fallback note:', err);
+  }
+
+  const newsRoutes: MetadataRoute.Sitemap = Array.from(slugMap.entries()).map(([slug, lastMod]) => ({
     url: `${SITE_URL}/imat-news-and-updates/${slug}`,
-    lastModified: currentDate,
+    lastModified: lastMod,
     changeFrequency: 'weekly',
-    priority: 0.8,
+    priority: 0.85,
   }));
 
   return [...staticRoutes, ...universityRoutes, ...newsRoutes];

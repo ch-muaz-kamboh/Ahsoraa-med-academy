@@ -2,11 +2,12 @@
 
 import React, { useState } from 'react';
 import { useAppStore } from '@/lib/store';
-import { ShieldCheck, UserCheck, UserX, Clock, Mail, CheckCircle2, Shield, Settings, Key, Check } from 'lucide-react';
+import { ShieldCheck, UserCheck, UserX, Clock, Mail, CheckCircle2, Shield, Settings, Key, Check, Trash2 } from 'lucide-react';
 import { StaffAccountStatus, ALL_STAFF_PERMISSIONS, StaffPermission } from '@/types';
 
 export default function AdminStaffRequestsPage() {
-  const { staffAccounts, approveStaffAccount, declineStaffAccount, updateStaffPermissions } = useAppStore();
+  const { staffAccounts, approveStaffAccount, declineStaffAccount, deleteStaffAccount, updateStaffPermissions } = useAppStore();
+  const [deletingStaffId, setDeletingStaffId] = useState<string | null>(null);
   const [filterStatus, setFilterStatus] = useState<StaffAccountStatus | 'all'>('all');
 
   // Permission modal state
@@ -274,7 +275,7 @@ export default function AdminStaffRequestsPage() {
                         gap: '6px',
                         padding: '10px 18px',
                         borderRadius: '8px',
-                        backgroundColor: '#EF4444',
+                        backgroundColor: '#F59E0B',
                         color: '#FFFFFF',
                         fontWeight: 700,
                         fontSize: '0.875rem',
@@ -285,6 +286,35 @@ export default function AdminStaffRequestsPage() {
                       <UserX size={16} /> {account.status === 'approved' ? 'Revoke Access' : 'Decline Request'}
                     </button>
                   )}
+
+                  <button
+                    disabled={deletingStaffId === account.id}
+                    onClick={async () => {
+                      if (!confirm(`Permanently delete ${account.displayName} (${account.email})? This will completely remove their account, active sessions, and all access permissions.`)) {
+                        return;
+                      }
+                      setDeletingStaffId(account.id);
+                      await deleteStaffAccount(account.id, account.email);
+                      setDeletingStaffId(null);
+                      setToastMsg(`🗑️ Permanently deleted ${account.displayName}`);
+                      setTimeout(() => setToastMsg(''), 3500);
+                    }}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      padding: '10px 16px',
+                      borderRadius: '8px',
+                      backgroundColor: '#FEF2F2',
+                      color: '#DC2626',
+                      fontWeight: 700,
+                      fontSize: '0.875rem',
+                      border: '1px solid #FECACA',
+                      cursor: deletingStaffId === account.id ? 'wait' : 'pointer',
+                    }}
+                  >
+                    <Trash2 size={16} /> {deletingStaffId === account.id ? 'Deleting...' : 'Permanently Delete Account'}
+                  </button>
                 </div>
               </div>
             );

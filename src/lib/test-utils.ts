@@ -60,12 +60,25 @@ export async function getMockTestWithCustomAsync(testId: string): Promise<Test> 
       .order('order_index', { ascending: true });
 
     if (!qError && qData && qData.length > 0) {
-      // Check for metadata row in questions table as fallback
+      // Check for metadata row in questions table
       const metaRow = qData.find((q: any) => q.id === '__test_meta__' + base.id || q.subject === '__META__');
       if (metaRow) {
         if (metaRow.question_text) updated.title = metaRow.question_text;
-        if (metaRow.explanation && !isNaN(Number(metaRow.explanation))) {
-          updated.durationMinutes = Number(metaRow.explanation);
+        if (metaRow.difficulty) updated.difficulty = metaRow.difficulty as TestDifficulty;
+        if (metaRow.explanation) {
+          if (!isNaN(Number(metaRow.explanation))) {
+            updated.durationMinutes = Number(metaRow.explanation);
+          } else {
+            try {
+              const parsed = JSON.parse(metaRow.explanation);
+              if (parsed.title) updated.title = parsed.title;
+              if (parsed.durationMinutes) updated.durationMinutes = Number(parsed.durationMinutes);
+              if (parsed.passingPercentage !== undefined) updated.passingPercentage = Number(parsed.passingPercentage);
+              if (parsed.passingMarks !== undefined) updated.passingMarks = Number(parsed.passingMarks);
+              if (parsed.difficulty) updated.difficulty = parsed.difficulty;
+              if (parsed.unlockDate !== undefined) updated.unlockDate = parsed.unlockDate || undefined;
+            } catch (e) {}
+          }
         }
       }
 
@@ -100,7 +113,14 @@ export async function getMockTestWithCustomAsync(testId: string): Promise<Test> 
       try {
         localStorage.setItem(
           'cbt_mock_test_settings_' + base.id,
-          JSON.stringify({ title: updated.title, durationMinutes: updated.durationMinutes })
+          JSON.stringify({
+            title: updated.title,
+            durationMinutes: updated.durationMinutes,
+            passingPercentage: updated.passingPercentage,
+            passingMarks: updated.passingMarks,
+            difficulty: updated.difficulty,
+            unlockDate: updated.unlockDate,
+          })
         );
       } catch (e) {}
     }
@@ -126,7 +146,17 @@ export async function getAllMockTestsWithCustomAsync(): Promise<Test[]> {
       supabase.from('cbt_test_questions').select('*').order('order_index', { ascending: true }),
     ]);
 
-    const testsMap = new Map<string, { title?: string; duration_minutes?: number }>();
+    const testsMap = new Map<
+      string,
+      {
+        title?: string;
+        duration_minutes?: number;
+        passingPercentage?: number;
+        passingMarks?: number;
+        difficulty?: TestDifficulty;
+        unlockDate?: string;
+      }
+    >();
     if (dbTests) {
       dbTests.forEach((t: any) => testsMap.set(t.id, t));
     }
@@ -137,10 +167,27 @@ export async function getAllMockTestsWithCustomAsync(): Promise<Test[]> {
         if (q.subject === '__META__' || q.id.startsWith('__test_meta__')) {
           const testId = q.test_id;
           const existing = testsMap.get(testId) || {};
-          testsMap.set(testId, {
+          const nextMeta: any = {
+            ...existing,
             title: q.question_text || existing.title,
-            duration_minutes: (q.explanation && !isNaN(Number(q.explanation))) ? Number(q.explanation) : existing.duration_minutes,
-          });
+            difficulty: q.difficulty || existing.difficulty,
+          };
+          if (q.explanation) {
+            if (!isNaN(Number(q.explanation))) {
+              nextMeta.duration_minutes = Number(q.explanation);
+            } else {
+              try {
+                const parsed = JSON.parse(q.explanation);
+                if (parsed.title) nextMeta.title = parsed.title;
+                if (parsed.durationMinutes) nextMeta.duration_minutes = Number(parsed.durationMinutes);
+                if (parsed.passingPercentage !== undefined) nextMeta.passingPercentage = Number(parsed.passingPercentage);
+                if (parsed.passingMarks !== undefined) nextMeta.passingMarks = Number(parsed.passingMarks);
+                if (parsed.difficulty) nextMeta.difficulty = parsed.difficulty;
+                if (parsed.unlockDate !== undefined) nextMeta.unlockDate = parsed.unlockDate || undefined;
+              } catch (e) {}
+            }
+          }
+          testsMap.set(testId, nextMeta);
           return;
         }
 
@@ -171,6 +218,26 @@ export async function getAllMockTestsWithCustomAsync(): Promise<Test[]> {
       if (customMeta) {
         if (customMeta.title) updated.title = customMeta.title;
         if (customMeta.duration_minutes) updated.durationMinutes = customMeta.duration_minutes;
+        if (customMeta.passingPercentage !== undefined) updated.passingPercentage = customMeta.passingPercentage;
+        if (customMeta.passingMarks !== undefined) updated.passingMarks = customMeta.passingMarks;
+        if (customMeta.difficulty) updated.difficulty = customMeta.difficulty;
+        if (customMeta.unlockDate !== undefined) updated.unlockDate = customMeta.unlockDate;
+
+        if (typeof window !== 'undefined') {
+          try {
+            localStorage.setItem(
+              'cbt_mock_test_settings_' + base.id,
+              JSON.stringify({
+                title: updated.title,
+                durationMinutes: updated.durationMinutes,
+                passingPercentage: updated.passingPercentage,
+                passingMarks: updated.passingMarks,
+                difficulty: updated.difficulty,
+                unlockDate: updated.unlockDate,
+              })
+            );
+          } catch (e) {}
+        }
       } else if (typeof window !== 'undefined') {
         const localSettings = localStorage.getItem('cbt_mock_test_settings_' + base.id);
         if (localSettings) {
@@ -178,6 +245,10 @@ export async function getAllMockTestsWithCustomAsync(): Promise<Test[]> {
             const s = JSON.parse(localSettings);
             if (s.title) updated.title = s.title;
             if (s.durationMinutes) updated.durationMinutes = s.durationMinutes;
+            if (s.passingPercentage !== undefined) updated.passingPercentage = s.passingPercentage;
+            if (s.passingMarks !== undefined) updated.passingMarks = s.passingMarks;
+            if (s.difficulty) updated.difficulty = s.difficulty;
+            if (s.unlockDate !== undefined) updated.unlockDate = s.unlockDate;
           } catch (e) {}
         }
       }

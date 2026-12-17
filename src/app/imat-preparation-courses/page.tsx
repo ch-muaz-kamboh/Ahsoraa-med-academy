@@ -4,13 +4,13 @@ import { SITE_URL } from '@/lib/seo-constants';
 
 export const metadata: Metadata = {
   title: 'IMAT Preparation Courses & Mock Exams | Ahsora',
-  description: 'Prepare for the IMAT with Ahsora Meds Academy. Choose between self-paced study or live classes. Access our exact +1.5/-0.4 mock exam engine and analytics.',
+  description: 'Prepare for the IMAT with Ahsora Meds Academy starting from €79 (Ascend €79, Mastery €235, MedPath Elite €699). Self-paced study, live classes, and exact +1.5/-0.4 mock exam engine.',
   alternates: {
     canonical: `${SITE_URL}/imat-preparation-courses`,
   },
   openGraph: {
     title: 'IMAT Preparation Courses & Mock Exams | Ahsora',
-    description: 'Prepare for the IMAT with Ahsora Meds Academy. Choose between self-paced study or live classes. Access our exact +1.5/-0.4 mock exam engine and analytics.',
+    description: 'Prepare for the IMAT with Ahsora Meds Academy starting from €79 (Ascend €79, Mastery €235, MedPath Elite €699). Self-paced study, live classes, and exact +1.5/-0.4 mock exam engine.',
     url: `${SITE_URL}/imat-preparation-courses`,
     type: 'website',
   },
@@ -48,8 +48,8 @@ export default function IMATPreparationCoursesPage() {
         offers: {
           '@type': 'AggregateOffer',
           priceCurrency: 'EUR',
-          lowPrice: '299',
-          highPrice: '1499',
+          lowPrice: '79',
+          highPrice: '699',
           offerCount: '3'
         }
       }

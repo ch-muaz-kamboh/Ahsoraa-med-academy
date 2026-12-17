@@ -86,24 +86,26 @@ export default function NewsContent() {
       });
     } catch {}
 
-    // 3. Supabase Cloud Sync
+    // 3. Supabase Cloud Sync via server API
     try {
-      const { createClient } = await import('@/lib/supabase/client');
-      const supabase = createClient();
-      await supabase.from('leads').insert([
-        {
+      await fetch('/api/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
           name: subscriberName,
           email,
           phone: null,
           target_exam: 'IMAT 2027',
           target_country: 'Italy',
           academic_background: 'Newsletter Subscriber',
+          source: 'News & Updates Newsletter',
+          type: 'subscriber',
           status: 'new',
           notes: 'Subscribed via /imat-news-and-updates page email updates',
-        },
-      ]);
+        }),
+      });
     } catch (err) {
-      console.warn('Supabase news newsletter sync error:', err);
+      console.warn('News newsletter API sync error:', err);
     }
 
     // 4. Dispatch browser events for instant Admin portal sync
@@ -706,11 +708,13 @@ export default function NewsContent() {
                     wordBreak: 'break-word',
                   }}
                   dangerouslySetInnerHTML={{
+                    __html: /<[a-z][\s\S]*>/i.test(selectedPost.content || '')
                     __html: (/<[a-z][\s\S]*>/i.test(selectedPost.content || '')
                       ? selectedPost.content
                       : (selectedPost.content || '')
                           .split(/\n\s*\n/)
                           .map((p) => `<p>${p.replace(/\n/g, '<br/>')}</p>`)
+                          .join(''),
                           .join('')
                     ).replace(
                       /(?:<div[^>]*class=["'][^"']*table-responsive[^"']*["'][^>]*>\s*)?(<table[\s\S]*?<\/table>)(?:\s*<\/div>)?/gi,

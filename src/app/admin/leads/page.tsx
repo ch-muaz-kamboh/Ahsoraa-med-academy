@@ -188,43 +188,51 @@ export default function AdminLeadsPage() {
     }
   };
 
-  // Sync with Supabase Database
+  // Sync with Supabase Database via authoritative /api/leads endpoint
   const syncWithSupabase = async () => {
     setSyncing(true);
     setCloudStatus('connecting');
 
     try {
-      const { createClient } = await import('@/lib/supabase/client');
-      const supabase = createClient();
+      const res = await fetch(`/api/leads?t=${Date.now()}`, { cache: 'no-store' });
+      const json = res.ok ? await res.json() : null;
+      const dbLeads: any[] | null = json?.success && Array.isArray(json.leads) ? json.leads : null;
 
-      const { data: dbLeads, error } = await supabase
-        .from('leads')
-        .select('*')
-        .order('created_at', { ascending: false });
-
-      if (error) {
-        console.warn('Supabase leads query note:', error.message);
+      if (!dbLeads) {
+        console.warn('Supabase leads API query note:', json?.error || 'Failed to fetch');
         setCloudStatus('local');
-      } else if (dbLeads && dbLeads.length > 0) {
+      } else {
         setCloudStatus('synced');
 
-        // 1. Process contact inquiries from Supabase
+        // 1. Process contact inquiries and subscribers from Supabase
         const remoteInquiries: ContactInquiry[] = [];
         const remoteSubscribers: NewsletterSubscriber[] = [];
 
         dbLeads.forEach((row: any) => {
-          const notesStr = row.notes || '';
+          let meta: any = {};
+          const rawBg = row.academic_background || '';
+          if (typeof rawBg === 'string' && rawBg.trim().startsWith('{')) {
+            try {
+              meta = JSON.parse(rawBg);
+            } catch {}
+          }
+
+          const labelStr = meta.label || rawBg || '';
+          const notesStr = meta.notes || row.notes || '';
+          const sourceStr = meta.source || row.source || '';
+
           const isContactInquiry =
-            row.academic_background === 'Contact Page Inquiry' ||
+            meta.type === 'inquiry' ||
+            labelStr === 'Contact Page Inquiry' ||
+            sourceStr === 'Contact Page Form' ||
             notesStr.includes('[Topic:') ||
-            notesStr.includes('[INQ-') ||
-            row.source === 'Contact Page Form';
+            notesStr.includes('[INQ-');
 
           if (isContactInquiry) {
-            let topic = row.target_exam || 'General Inquiry';
-            let message = notesStr;
+            let topic = meta.topic || row.target_exam || 'General Inquiry';
+            let message = meta.message || notesStr;
             const topicMatch = notesStr.match(/\[Topic:\s*([^\]]+)\]\s*(.*)/i);
-            if (topicMatch) {
+            if (!meta.message && topicMatch) {
               topic = topicMatch[1];
               message = topicMatch[2];
             }
@@ -236,16 +244,17 @@ export default function AdminLeadsPage() {
               phone: row.phone || undefined,
               topic,
               message,
-              source: 'Contact Page Form',
+              source: sourceStr || 'Contact Page Form',
               status: row.status === 'converted' ? 'resolved' : 'new',
               createdAt: row.created_at || new Date().toISOString(),
             });
           }
 
           const isSubscriber =
-            row.academic_background === 'Starter Kit Download' ||
-            row.academic_background === 'IMAT Starter Kit' ||
-            row.academic_background === 'Newsletter Subscriber' ||
+            meta.type === 'subscriber' ||
+            labelStr === 'Starter Kit Download' ||
+            labelStr === 'IMAT Starter Kit' ||
+            labelStr === 'Newsletter Subscriber' ||
             notesStr.toLowerCase().includes('starter kit') ||
             notesStr.toLowerCase().includes('newsletter');
 
@@ -254,9 +263,11 @@ export default function AdminLeadsPage() {
               id: `sub-remote-${row.id}`,
               name: row.name || 'Candidate',
               email: row.email,
-              source: notesStr.toLowerCase().includes('newsletter')
-                ? 'News & Updates Newsletter'
-                : 'IMAT Starter Kit Download',
+              source:
+                sourceStr ||
+                (labelStr === 'Newsletter Subscriber' || notesStr.toLowerCase().includes('newsletter')
+                  ? 'News & Updates Newsletter'
+                  : 'IMAT Starter Kit Download'),
               status: 'subscribed',
               subscribedAt: row.created_at || new Date().toISOString(),
             });

@@ -184,7 +184,7 @@ function RegisterContent() {
     const found = dynamicPrices.find((p) => p.id === pkgId);
     if (!found) {
       const defaultOrig = pkgId === 'ascend' ? '€399' : pkgId === 'mastery' ? '€649' : '€999';
-      const defaultSale = pkgId === 'ascend' ? '€299' : pkgId === 'mastery' ? '€499' : '€799';
+      const defaultSale = pkgId === 'ascend' ? '€79' : pkgId === 'mastery' ? '€235' : '€699';
       const defaultBadge = pkgId === 'ascend' ? '25% OFF' : pkgId === 'mastery' ? '23% OFF' : '20% OFF';
       return {
         price: defaultSale,
@@ -204,7 +204,7 @@ function RegisterContent() {
     const disabledNotice = found?.disabledNotice || 'Currently Unavailable';
 
     return {
-      price: found ? found.price : (pkgId === 'ascend' ? '€299' : pkgId === 'mastery' ? '€499' : '€799'),
+      price: found ? found.price : (pkgId === 'ascend' ? '€79' : pkgId === 'mastery' ? '€235' : '€699'),
       originalPrice: (found?.isDiscountActive ?? true) ? (found?.originalPrice || null) : null,
       badge: !isAvail ? 'UNAVAILABLE' : ((found?.isDiscountActive ?? true) ? (calculatedBadge || found?.discountBadge || null) : null),
       discountPercentage: calculatedBadge || found?.discountBadge || null,

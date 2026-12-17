@@ -269,3 +269,64 @@ export async function POST(request: Request) {
 
   return NextResponse.json({ success: false, message: 'Invalid action' }, { status: 400 });
 }
+
+export async function DELETE(request: Request) {
+  try {
+    const { searchParams } = new URL(request.url);
+    let staffId = searchParams.get('id') || '';
+    let email = (searchParams.get('email') || '').toLowerCase().trim();
+
+    if (!staffId && !email) {
+      try {
+        const body = await request.json();
+        staffId = body?.staffId || body?.id || '';
+        email = (body?.email || '').toLowerCase().trim();
+      } catch {}
+    }
+
+    if (!staffId && !email) {
+      return NextResponse.json({ success: false, message: 'Staff ID or email is required' }, { status: 400 });
+    }
+
+    const supabase = getSupabase();
+    let deletedAuthId: string | null = null;
+
+    try {
+      const { data: usersData } = await supabase.auth.admin.listUsers({ page: 1, perPage: 1000 });
+      const found = (usersData?.users || []).find(
+        (u) =>
+          (staffId && u.id === staffId) ||
+          (email && (u.email || '').toLowerCase().trim() === email)
+      );
+
+      if (found) {
+        await supabase.auth.admin.deleteUser(found.id);
+        deletedAuthId = found.id;
+      }
+    } catch (authErr: any) {
+      console.warn('Staff auth delete note:', authErr?.message);
+    }
+
+    try {
+      if (deletedAuthId) {
+        await supabase.from('profiles').delete().eq('id', deletedAuthId);
+      }
+      if (staffId && /^[0-9a-f-]{36}$/i.test(staffId)) {
+        await supabase.from('profiles').delete().eq('id', staffId);
+      }
+      if (email) {
+        await supabase.from('profiles').delete().eq('email', email);
+      }
+    } catch (profErr: any) {
+      console.warn('Staff profile delete note:', profErr?.message);
+    }
+
+    return NextResponse.json({
+      success: true,
+      message: 'Staff account, active sessions, and permissions permanently deleted.',
+      deletedId: deletedAuthId || staffId,
+    });
+  } catch (err: any) {
+    return NextResponse.json({ success: false, message: err?.message || 'Delete failed' }, { status: 500 });
+  }
+}

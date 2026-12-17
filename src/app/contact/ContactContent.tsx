@@ -76,24 +76,28 @@ export default function ContactPage() {
       console.warn('Store lead capture notice:', err);
     }
 
-    // 3. Sync to Supabase leads table
+    // 3. Sync to Supabase leads table via server API
     try {
-      const { createClient } = await import('@/lib/supabase/client');
-      const supabase = createClient();
-      await supabase.from('leads').insert([
-        {
+      await fetch('/api/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
           name: fullName,
           email: email.trim(),
           phone: phone.trim() || null,
           target_exam: topic,
           target_country: 'Italy',
           academic_background: 'Contact Page Inquiry',
+          source: 'Contact Page Form',
+          topic,
+          message: message.trim(),
+          type: 'inquiry',
           status: 'new',
           notes: `[${refCode} | ${topic}] ${message.trim()}`,
-        },
-      ]);
+        }),
+      });
     } catch (err) {
-      console.warn('Supabase contact form sync notice:', err);
+      console.warn('Contact form API sync notice:', err);
     }
 
     // 4. Dispatch browser custom event for instant Admin Portal sync

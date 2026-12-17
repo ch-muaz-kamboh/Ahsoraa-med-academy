@@ -22,15 +22,23 @@ export default function PortalMovingStrip({ source = 'portal' }: { source?: 'por
   useEffect(() => {
     refreshConfig();
 
-    if (isImat) {
-      syncImatTickerFromSupabase().then((synced) => {
-        if (synced) setConfig(synced);
-      });
-    } else {
-      syncPortalTickerFromSupabase().then((synced) => {
-        if (synced) setConfig(synced);
-      });
-    }
+    const syncRemote = () => {
+      if (isImat) {
+        syncImatTickerFromSupabase().then((synced) => {
+          if (synced) setConfig(synced);
+        });
+      } else {
+        syncPortalTickerFromSupabase().then((synced) => {
+          if (synced) setConfig(synced);
+        });
+      }
+    };
+
+    syncRemote();
+    const pollTimer = setInterval(syncRemote, 30000);
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') syncRemote();
+    };
 
     const eventName = isImat ? 'ahsora_cms_imat_ticker_updated' : 'ahsora_cms_portal_ticker_updated';
     const handleUpdate = (e: any) => {
@@ -43,10 +51,15 @@ export default function PortalMovingStrip({ source = 'portal' }: { source?: 'por
 
     window.addEventListener(eventName, handleUpdate);
     window.addEventListener('storage', refreshConfig);
+    window.addEventListener('focus', syncRemote);
+    document.addEventListener('visibilitychange', handleVisibility);
 
     return () => {
+      clearInterval(pollTimer);
       window.removeEventListener(eventName, handleUpdate);
       window.removeEventListener('storage', refreshConfig);
+      window.removeEventListener('focus', syncRemote);
+      document.removeEventListener('visibilitychange', handleVisibility);
     };
   }, [isImat, refreshConfig]);
 
@@ -54,7 +67,7 @@ export default function PortalMovingStrip({ source = 'portal' }: { source?: 'por
     return null;
   }
 
-  const speed = Math.max(Number(config.speedSeconds) || 40, 10);
+  const speed = Math.max(Number(config.speedSeconds) || 22, 4);
   const duplicated = [...config.items, ...config.items, ...config.items];
 
   // Theme styling based on config.bgStyle
@@ -186,6 +199,7 @@ export default function PortalMovingStrip({ source = 'portal' }: { source?: 'por
         }}
       >
         <div
+          key={`track-a-${speed}`}
           className="portal-marquee-track"
           dir="ltr"
           style={{
@@ -193,6 +207,7 @@ export default function PortalMovingStrip({ source = 'portal' }: { source?: 'por
             alignItems: 'center',
             flexShrink: 0,
             animation: `portalMarqueeScroll ${speed}s linear infinite`,
+            animationDuration: `${speed}s`,
             willChange: 'transform',
             direction: 'ltr',
           }}
@@ -219,6 +234,7 @@ export default function PortalMovingStrip({ source = 'portal' }: { source?: 'por
           ))}
         </div>
         <div
+          key={`track-b-${speed}`}
           className="portal-marquee-track"
           dir="ltr"
           aria-hidden="true"
@@ -227,6 +243,7 @@ export default function PortalMovingStrip({ source = 'portal' }: { source?: 'por
             alignItems: 'center',
             flexShrink: 0,
             animation: `portalMarqueeScroll ${speed}s linear infinite`,
+            animationDuration: `${speed}s`,
             willChange: 'transform',
             direction: 'ltr',
           }}

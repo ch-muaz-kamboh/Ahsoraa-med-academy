@@ -572,7 +572,7 @@ export default function AdminContentPage() {
     if (!target) return;
     const derivedNumeric = Number(target.numericPrice) || Number(String(target.price).replace(/[^0-9.]/g, '')) || 0;
     const derivedOrigNumeric = Number(target.numericOriginalPrice) || (target.originalPrice ? Number(String(target.originalPrice).replace(/[^0-9.]/g, '')) : undefined);
-    
+
     updatePackagePricing(
       target.id,
       target.price,
@@ -608,7 +608,7 @@ export default function AdminContentPage() {
 
   return (
     <div style={{ padding: '28px 32px', maxWidth: '1680px', margin: '0 auto', color: '#0F172A' }}>
-      
+
       {/* Toast Notification */}
       {toast && (
         <div
@@ -721,7 +721,7 @@ export default function AdminContentPage() {
       {/* ── TAB 1: NEWS & BLOGS MANAGER ────────────────────────────────────── */}
       {activeTab === 'news' && (
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(320px, 0.72fr) minmax(0, 1.65fr)', gap: '28px', alignItems: 'start' }}>
-          
+
           {/* Left: News List */}
           <div style={{ backgroundColor: '#FFFFFF', padding: '24px', borderRadius: '16px', border: '1px solid #E2E8F0' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
@@ -1676,7 +1676,7 @@ export default function AdminContentPage() {
       {/* ── TAB 2: RESOURCE DOCUMENTS MANAGER (DOCS ONLY) ────────────────── */}
       {activeTab === 'docs' && (
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 380px', gap: '32px', alignItems: 'start' }}>
-          
+
           {/* Left: Documents List */}
           <div style={{ backgroundColor: '#FFFFFF', padding: '24px', borderRadius: '16px', border: '1px solid #E2E8F0' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
@@ -1768,7 +1768,7 @@ export default function AdminContentPage() {
             </h3>
 
             <form onSubmit={handleAddDocument} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-              
+
               {/* Direct File Picker Button */}
               <div style={{ backgroundColor: '#F0FFF4', border: '1.5px dashed #059669', borderRadius: '12px', padding: '16px', textAlign: 'center' }}>
                 <input
@@ -2035,81 +2035,81 @@ export default function AdminContentPage() {
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 380px', gap: '32px', alignItems: 'start' }}>
-              {/* Left: Home Ticker Items List */}
-              <div style={{ backgroundColor: '#FFFFFF', padding: '24px', borderRadius: '16px', border: '1px solid #E2E8F0' }}>
-                <h3 style={{ fontSize: '1.1rem', fontWeight: 800, color: '#0F172A', marginBottom: '16px' }}>
-                  Homepage Moving Strip Announcements ({tickerItems.length})
-                </h3>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                  {tickerItems.map((item) => (
-                    <div
-                      key={item.id}
-                      style={{
-                        border: '1px solid #E2E8F0',
-                        borderRadius: '10px',
-                        padding: '12px 16px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: '12px',
-                      }}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '0.9375rem', fontWeight: 600, color: '#0F172A' }}>
-                        <span style={{ fontSize: '1.2rem' }}>{item.icon}</span>
-                        <span>{item.text}</span>
-                      </div>
-                      <button
-                        onClick={() => handleDeleteTicker(item.id)}
-                        style={{ backgroundColor: '#FEE2E2', color: '#991B1B', border: 'none', borderRadius: '6px', padding: '6px 10px', cursor: 'pointer' }}
+                {/* Left: Home Ticker Items List */}
+                <div style={{ backgroundColor: '#FFFFFF', padding: '24px', borderRadius: '16px', border: '1px solid #E2E8F0' }}>
+                  <h3 style={{ fontSize: '1.1rem', fontWeight: 800, color: '#0F172A', marginBottom: '16px' }}>
+                    Homepage Moving Strip Announcements ({tickerItems.length})
+                  </h3>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                    {tickerItems.map((item) => (
+                      <div
+                        key={item.id}
+                        style={{
+                          border: '1px solid #E2E8F0',
+                          borderRadius: '10px',
+                          padding: '12px 16px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          gap: '12px',
+                        }}
                       >
-                        <Trash2 size={16} />
-                      </button>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '0.9375rem', fontWeight: 600, color: '#0F172A' }}>
+                          <span style={{ fontSize: '1.2rem' }}>{item.icon}</span>
+                          <span>{item.text}</span>
+                        </div>
+                        <button
+                          onClick={() => handleDeleteTicker(item.id)}
+                          style={{ backgroundColor: '#FEE2E2', color: '#991B1B', border: 'none', borderRadius: '6px', padding: '6px 10px', cursor: 'pointer' }}
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Right: Add Home Ticker Form */}
+                <div style={{ backgroundColor: '#FFFFFF', padding: '24px', borderRadius: '16px', border: '1px solid #E2E8F0' }}>
+                  <h3 style={{ fontSize: '1.1rem', fontWeight: 800, color: '#0F172A', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <Plus size={18} color="#059669" /> Add Homepage Announcement
+                  </h3>
+                  <form onSubmit={handleAddTicker} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 700, color: '#334155', marginBottom: '4px' }}>Icon Emoji</label>
+                      <select
+                        value={newTickerIcon}
+                        onChange={(e) => setNewTickerIcon(e.target.value)}
+                        style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '1rem', outline: 'none' }}
+                      >
+                        <option value="🎓">🎓 Graduation / Admission</option>
+                        <option value="⚡">⚡ Announcement / Discount</option>
+                        <option value="🏆">🏆 Achievement / Questions</option>
+                        <option value="📜">📜 Visa & Legal Support</option>
+                        <option value="💼">💼 Doctors & Mentors</option>
+                        <option value="✨">✨ Special Sparkle</option>
+                      </select>
                     </div>
-                  ))}
+                    <div>
+                      <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 700, color: '#334155', marginBottom: '4px' }}>Ticker Text</label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g. IMAT 2027 Registration Open — Special Discount Offer Active"
+                        value={newTickerText}
+                        onChange={(e) => setNewTickerText(e.target.value)}
+                        style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '0.875rem', outline: 'none' }}
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      style={{ backgroundColor: '#059669', color: '#FFFFFF', border: 'none', borderRadius: '10px', padding: '12px', fontWeight: 700, fontSize: '0.9375rem', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
+                    >
+                      <Plus size={18} /> Add to Homepage Moving Strip
+                    </button>
+                  </form>
                 </div>
               </div>
-
-              {/* Right: Add Home Ticker Form */}
-              <div style={{ backgroundColor: '#FFFFFF', padding: '24px', borderRadius: '16px', border: '1px solid #E2E8F0' }}>
-                <h3 style={{ fontSize: '1.1rem', fontWeight: 800, color: '#0F172A', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Plus size={18} color="#059669" /> Add Homepage Announcement
-                </h3>
-                <form onSubmit={handleAddTicker} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 700, color: '#334155', marginBottom: '4px' }}>Icon Emoji</label>
-                    <select
-                      value={newTickerIcon}
-                      onChange={(e) => setNewTickerIcon(e.target.value)}
-                      style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '1rem', outline: 'none' }}
-                    >
-                      <option value="🎓">🎓 Graduation / Admission</option>
-                      <option value="⚡">⚡ Announcement / Discount</option>
-                      <option value="🏆">🏆 Achievement / Questions</option>
-                      <option value="📜">📜 Visa & Legal Support</option>
-                      <option value="💼">💼 Doctors & Mentors</option>
-                      <option value="✨">✨ Special Sparkle</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 700, color: '#334155', marginBottom: '4px' }}>Ticker Text</label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. IMAT 2027 Registration Open — Special Discount Offer Active"
-                      value={newTickerText}
-                      onChange={(e) => setNewTickerText(e.target.value)}
-                      style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '0.875rem', outline: 'none' }}
-                    />
-                  </div>
-                  <button
-                    type="submit"
-                    style={{ backgroundColor: '#059669', color: '#FFFFFF', border: 'none', borderRadius: '10px', padding: '12px', fontWeight: 700, fontSize: '0.9375rem', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
-                  >
-                    <Plus size={18} /> Add to Homepage Moving Strip
-                  </button>
-                </form>
-              </div>
-            </div>
             </div>
           )}
 
@@ -2308,10 +2308,10 @@ export default function AdminContentPage() {
                     <label style={{ fontWeight: 700, fontSize: '0.875rem' }}>Speed (seconds):</label>
                     <input
                       type="number"
-                      min={10} max={120}
+                      min={4} max={120}
                       value={portalTickerConfig.speedSeconds}
                       onChange={(e) => {
-                        const val = Number(e.target.value);
+                        const val = Math.max(4, Number(e.target.value) || 4);
                         const updated = { ...portalTickerConfig, speedSeconds: val };
                         setPortalTickerConfig(updated);
                         updatePortalTickerConfig(updated);
@@ -2319,11 +2319,12 @@ export default function AdminContentPage() {
                       onBlur={() => { updatePortalTickerConfig(portalTickerConfig!); showToast('success', '✅ Portal strip speed updated!'); }}
                       style={{ width: '70px', padding: '6px 8px', borderRadius: '8px', border: '1px solid #CBD5E1', fontWeight: 700 }}
                     />
-                    <div style={{ display: 'flex', gap: '4px' }}>
+                    <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
                       {[
-                        { label: '⚡ Fast (20s)', val: 20 },
-                        { label: '🏃 Normal (40s)', val: 40 },
-                        { label: '🚶 Relaxed (65s)', val: 65 },
+                        { label: '⚡ Ultra Fast (10s)', val: 10 },
+                        { label: '🚀 Fast (18s)', val: 18 },
+                        { label: '🏃 Normal (28s)', val: 28 },
+                        { label: '🚶 Slow (45s)', val: 45 },
                       ].map((p) => (
                         <button
                           key={p.val}
@@ -2760,7 +2761,7 @@ export default function AdminContentPage() {
           </div>
 
           <form onSubmit={handleSaveSaleOffer} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-            
+
             {/* Active Toggle Checkbox */}
             <label style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '16px', backgroundColor: saleOffer.isSaleActive ? '#F0FFF4' : '#F8FAFC', border: `1.5px solid ${saleOffer.isSaleActive ? '#86EFAC' : '#E2E8F0'}`, borderRadius: '12px', cursor: 'pointer' }}>
               <input
