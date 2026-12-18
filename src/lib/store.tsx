@@ -639,64 +639,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           localStorage.setItem('ahsora_library', JSON.stringify(formatted));
         }
 
-        // 4. Student Mistakes (strictly scoped to the current student's email)
-        try {
-          const studentEmailLower = (currentUser?.email || '').toLowerCase().trim();
-          const studentId = currentUser?.id || '';
-          if (studentEmailLower && studentEmailLower !== 'student@ahsora.com') {
-            const { data: dbMistakes } = await supabase
-              .from('portal_mistakes')
-              .select('*')
-              .order('failed_at', { ascending: false });
-            if (dbMistakes && dbMistakes.length > 0) {
-              const formatted: StudentMistake[] = dbMistakes
-                .filter((m: any) => {
-                  const mEmail = (m.student_email || '').toLowerCase().trim();
-                  const mId = m.student_id || '';
-                  if (studentEmailLower && mEmail && mEmail === studentEmailLower) return true;
-                  if (studentId && studentId !== 'usr-student-01' && mId && mId === studentId) return true;
-                  return false;
-                })
-                .map((m: any) => ({
-                  id: m.id,
-                  questionId: m.question_id,
-                  questionText: m.question_text,
-                  options: typeof m.options === 'string' ? JSON.parse(m.options) : (m.options || []),
-                  correctOption: m.correct_option,
-                  selectedOption: m.selected_option,
-                  explanation: m.explanation || '',
-                  source: m.source,
-                  testTitle: m.test_title || '',
-                  subject: m.subject,
-                  topic: m.topic || '',
-                  failedAt: m.failed_at,
-                  isResolved: m.is_resolved,
-                  studentId: m.student_id,
-                  studentEmail: m.student_email,
-                }));
-
-              setStudentMistakes((prev) => {
-                const map = new Map<string, StudentMistake>();
-                prev
-                  .filter((m) => {
-                    const mEm = (m.studentEmail || '').toLowerCase().trim();
-                    return !mEm || mEm === studentEmailLower;
-                  })
-                  .forEach((m) => map.set(m.questionId || m.id, m));
-                formatted.forEach((m) => map.set(m.questionId || m.id, m));
-                const merged = Array.from(map.values()).sort(
-                  (a, b) => new Date(b.failedAt).getTime() - new Date(a.failedAt).getTime()
-                );
-                if (typeof window !== 'undefined') {
-                  localStorage.setItem(`ahsora_mistakes_${studentEmailLower}`, JSON.stringify(merged));
-                }
-                return merged;
-              });
-            }
-          }
-        } catch (mistakeErr) {
-          console.warn('portal_mistakes sync notice:', mistakeErr);
-        }
+        // 4. Student Mistakes, Test Attempts & Progress are synced via /api/student/sync in the dedicated student sync effect.
 
         // 5. Staff Accounts (Cross-Device Cloud Sync)
         try {
@@ -1061,6 +1004,30 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               } catch {}
               return merged;
             });
+          }
+
+          if (Array.isArray(json.completedLessons) && json.completedLessons.length > 0) {
+            const remoteSet = new Set<string>(json.completedLessons);
+            setCourses((prevCourses) =>
+              prevCourses.map((c) => {
+                let total = 0;
+                let done = 0;
+                const updatedModules = c.modules.map((m) => ({
+                  ...m,
+                  lessons: m.lessons.map((l) => {
+                    total += 1;
+                    const isDone = l.isCompleted || remoteSet.has(l.id);
+                    if (isDone) done += 1;
+                    return { ...l, isCompleted: isDone };
+                  }),
+                }));
+                const progressPercent = total > 0 ? Math.round((done / total) * 100) : 0;
+                return { ...c, progressPercent, modules: updatedModules };
+              })
+            );
+            try {
+              localStorage.setItem(`ahsora_completed_lessons_${emailLower}`, JSON.stringify(json.completedLessons));
+            } catch {}
           }
         })
         .catch((err) => {
@@ -1939,6 +1906,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           try {
             localStorage.setItem(`ahsora_completed_lessons_${emailLower}`, JSON.stringify(completedIds));
           } catch {}
+          fetch('/api/student/sync', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'save_progress', email: emailLower, completedIds }),
+          }).catch(() => {});
         }
       }
 

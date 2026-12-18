@@ -111,8 +111,26 @@ export async function GET(request: Request) {
       console.warn('Student sync mistakes fetch warning:', e);
     }
 
+    // 3. Fetch completed lesson IDs for this student
+    let completedLessons: string[] = [];
+    if (emailLower) {
+      try {
+        const { data: progRow } = await supabase
+          .from('cbt_test_questions')
+          .select('explanation')
+          .eq('id', '__progress__' + emailLower)
+          .maybeSingle();
+        if (progRow?.explanation) {
+          const parsed = JSON.parse(progRow.explanation);
+          if (Array.isArray(parsed)) completedLessons = parsed;
+        }
+      } catch (e) {
+        console.warn('Student sync progress fetch warning:', e);
+      }
+    }
+
     return NextResponse.json(
-      { success: true, attempts, mistakes, resolvedUserId: resolvedUuid || userId },
+      { success: true, attempts, mistakes, completedLessons, resolvedUserId: resolvedUuid || userId },
       { headers: { 'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0' } }
     );
   } catch (err: any) {
@@ -210,6 +228,31 @@ export async function POST(request: Request) {
         options: [],
         correct_option: 'A',
         explanation: JSON.stringify(attempt),
+        updated_at: new Date().toISOString(),
+      });
+      if (error) {
+        return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+      }
+      return NextResponse.json({ success: true });
+    }
+
+    if (action === 'save_progress') {
+      const emailLower = (body.email || '').toLowerCase().trim();
+      const completedIds = Array.isArray(body.completedIds) ? body.completedIds : [];
+      if (!emailLower) {
+        return NextResponse.json({ success: false, error: 'Missing email' }, { status: 400 });
+      }
+      const { error } = await supabase.from('cbt_test_questions').upsert({
+        id: '__progress__' + emailLower,
+        test_id: 'progress',
+        order_index: -98,
+        subject: '__PROGRESS__',
+        topic: emailLower,
+        difficulty: 'medium',
+        question_text: emailLower,
+        options: [],
+        correct_option: 'A',
+        explanation: JSON.stringify(completedIds),
         updated_at: new Date().toISOString(),
       });
       if (error) {
