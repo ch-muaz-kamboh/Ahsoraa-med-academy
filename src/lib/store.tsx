@@ -950,7 +950,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const activeStudentEmailRef = useRef<string>((currentUser?.email || '').toLowerCase().trim());
 
-  // When the logged-in student email changes, reload that specific student's mistakes, attempts, and course progress (starting at 0 for new accounts)
+  // Hydrate and sync this student's testAttempts and studentMistakes from Supabase on mount, reload, and account switch
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const emailLower = (currentUser?.email || '').toLowerCase().trim();
@@ -962,7 +962,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       // 1. Reload courses progress for this student
       setCourses(getZeroedCoursesForStudent(emailLower));
 
-      // 2. Reload test attempts strictly for this student
+      // 2. Reload test attempts strictly for this student from localStorage first
       if (!emailLower || emailLower === 'student@ahsora.com') {
         setTestAttempts([]);
       } else {
@@ -989,7 +989,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         }
       }
 
-      // 3. Reload mistakes strictly for this student
+      // 3. Reload mistakes strictly for this student from localStorage first
       if (!emailLower || emailLower === 'student@ahsora.com') {
         setStudentMistakes([]);
       } else {
@@ -1007,60 +1007,65 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           }
         } catch {}
         setStudentMistakes(localMistakes);
-
-        // Also fetch from Supabase portal_mistakes for this specific student email
-        const supabase = createClient();
-        supabase
-          .from('portal_mistakes')
-          .select('*')
-          .order('failed_at', { ascending: false })
-          .then(({ data: dbMistakes }) => {
-            if (dbMistakes && dbMistakes.length > 0) {
-              const formatted: StudentMistake[] = dbMistakes
-                .filter((m: any) => {
-                  const mEmail = (m.student_email || '').toLowerCase().trim();
-                  const mId = m.student_id || '';
-                  if (emailLower && mEmail && mEmail === emailLower) return true;
-                  if (userId && userId !== 'usr-student-01' && mId && mId === userId) return true;
-                  return false;
-                })
-                .map((m: any) => ({
-                  id: m.id,
-                  questionId: m.question_id,
-                  questionText: m.question_text,
-                  options: typeof m.options === 'string' ? JSON.parse(m.options) : (m.options || []),
-                  correctOption: m.correct_option,
-                  selectedOption: m.selected_option,
-                  explanation: m.explanation || '',
-                  source: m.source,
-                  testTitle: m.test_title || '',
-                  subject: m.subject,
-                  topic: m.topic || '',
-                  failedAt: m.failed_at,
-                  isResolved: m.is_resolved,
-                  studentId: m.student_id,
-                  studentEmail: m.student_email,
-                }));
-              if (formatted.length > 0) {
-                setStudentMistakes((prev) => {
-                  const map = new Map<string, StudentMistake>();
-                  prev
-                    .filter((m) => {
-                      const mEm = (m.studentEmail || '').toLowerCase().trim();
-                      return !mEm || mEm === emailLower;
-                    })
-                    .forEach((m) => map.set(m.questionId || m.id, m));
-                  formatted.forEach((m) => map.set(m.questionId || m.id, m));
-                  const merged = Array.from(map.values()).sort(
-                    (a, b) => new Date(b.failedAt).getTime() - new Date(a.failedAt).getTime()
-                  );
-                  localStorage.setItem(`ahsora_mistakes_${emailLower}`, JSON.stringify(merged));
-                  return merged;
-                });
-              }
-            }
-          });
       }
+    }
+
+    // 4. ALWAYS sync authoritative attempts & mistakes from Supabase across devices
+    if (emailLower && emailLower !== 'student@ahsora.com') {
+      fetch(`/api/student/sync?email=${encodeURIComponent(emailLower)}&userId=${encodeURIComponent(userId)}&t=${Date.now()}`, {
+        cache: 'no-store',
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((json) => {
+          if (!json?.success) return;
+
+          if (Array.isArray(json.attempts) && json.attempts.length > 0) {
+            setTestAttempts((prev) => {
+              const map = new Map<string, TestAttempt>();
+              prev.forEach((a) => {
+                if (a?.id) map.set(a.id, a);
+              });
+              json.attempts.forEach((a: TestAttempt) => {
+                if (a?.id) map.set(a.id, a);
+              });
+              const merged = Array.from(map.values()).sort(
+                (a, b) => new Date(b.submittedAt || b.startedAt || 0).getTime() - new Date(a.submittedAt || a.startedAt || 0).getTime()
+              );
+              try {
+                const rawAll = localStorage.getItem('ahsora_all_mock_attempts');
+                const allExisting: TestAttempt[] = rawAll ? JSON.parse(rawAll) : [];
+                const globalMap = new Map<string, TestAttempt>();
+                allExisting.forEach((a) => { if (a?.id) globalMap.set(a.id, a); });
+                merged.forEach((a) => { if (a?.id) globalMap.set(a.id, a); });
+                localStorage.setItem('ahsora_all_mock_attempts', JSON.stringify(Array.from(globalMap.values()).slice(0, 500)));
+              } catch {}
+              return merged;
+            });
+          }
+
+          if (Array.isArray(json.mistakes) && json.mistakes.length > 0) {
+            setStudentMistakes((prev) => {
+              const map = new Map<string, StudentMistake>();
+              prev
+                .filter((m) => {
+                  const mEm = (m.studentEmail || '').toLowerCase().trim();
+                  return !mEm || mEm === emailLower;
+                })
+                .forEach((m) => map.set(m.questionId || m.id, m));
+              json.mistakes.forEach((m: StudentMistake) => map.set(m.questionId || m.id, m));
+              const merged = Array.from(map.values()).sort(
+                (a, b) => new Date(b.failedAt).getTime() - new Date(a.failedAt).getTime()
+              );
+              try {
+                localStorage.setItem(`ahsora_mistakes_${emailLower}`, JSON.stringify(merged));
+              } catch {}
+              return merged;
+            });
+          }
+        })
+        .catch((err) => {
+          console.warn('Cross-device student sync warning:', err);
+        });
     }
   }, [currentUser?.email, currentUser?.id]);
 
@@ -1301,27 +1306,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     });
 
     try {
-      const supabase = createClient();
-      const rows = newItems.map((m) => ({
-        id: m.id,
-        question_id: m.questionId,
-        question_text: m.questionText,
-        options: m.options,
-        correct_option: m.correctOption,
-        selected_option: m.selectedOption,
-        explanation: m.explanation || '',
-        source: m.source,
-        test_title: m.testTitle || '',
-        subject: m.subject,
-        topic: m.topic || '',
-        failed_at: m.failedAt,
-        is_resolved: m.isResolved,
-        student_id: studentId,
-        student_email: email,
-      }));
-      await supabase.from('portal_mistakes').upsert(rows, { onConflict: 'id' });
+      await fetch('/api/student/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'save_mistakes',
+          email: emailLower,
+          studentId,
+          items: newItems,
+        }),
+      });
     } catch (e) {
-      console.warn('Supabase batch mistakes insert notice:', e);
+      console.warn('Supabase batch mistakes sync notice:', e);
     }
   };
 
@@ -1337,16 +1333,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       prev.map((m) => (m.id === id ? { ...m, isResolved: newStatus } : m))
     );
     try {
-      const supabase = createClient();
-      await supabase.from('portal_mistakes').update({ is_resolved: newStatus }).eq('id', id);
+      await fetch('/api/student/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'toggle_mistake', id, isResolved: newStatus }),
+      });
     } catch (e) { console.error('Supabase mistake toggle error:', e); }
   };
 
   const deleteMistake = async (id: string) => {
     setStudentMistakes((prev) => prev.filter((m) => m.id !== id));
     try {
-      const supabase = createClient();
-      await supabase.from('portal_mistakes').delete().eq('id', id);
+      await fetch('/api/student/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'delete_mistake', id }),
+      });
     } catch (e) { console.error('Supabase mistake delete error:', e); }
   };
 
@@ -1897,6 +1899,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         localStorage.setItem('ahsora_all_mock_attempts', JSON.stringify(mergedAll.slice(0, 500)));
       } catch {}
     }
+    fetch('/api/student/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'save_attempt', attempt: taggedAttempt }),
+    }).catch((err) => console.warn('Cross-device attempt sync warning:', err));
   };
 
   const toggleLessonCompletion = (courseId: string, lessonId: string) => {

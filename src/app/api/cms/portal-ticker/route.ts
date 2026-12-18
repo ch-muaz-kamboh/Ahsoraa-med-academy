@@ -18,22 +18,20 @@ function getAdminSupabase() {
   });
 }
 
-// Store portal_ticker_config in site_content row id=2 (using imat_ticker_config jsonb column)
-// so it persists reliably without requiring schema alterations.
-const PORTAL_TICKER_ROW_ID = 2;
-
+// site_content has a `only_one_row` check constraint (id = 1 only).
+// Store portalTicker inside `imat_ticker_config.portalTicker` on row id = 1.
 export async function GET() {
   try {
     const supabase = getAdminSupabase();
     const { data, error } = await supabase
       .from('site_content')
       .select('imat_ticker_config, updated_at')
-      .eq('id', PORTAL_TICKER_ROW_ID)
+      .eq('id', 1)
       .maybeSingle();
 
-    if (!error && data && data.imat_ticker_config) {
+    if (!error && data?.imat_ticker_config?.portalTicker) {
       return NextResponse.json(
-        { success: true, config: data.imat_ticker_config, updatedAt: data.updated_at },
+        { success: true, config: data.imat_ticker_config.portalTicker, updatedAt: data.updated_at },
         { headers: { 'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0' } }
       );
     }
@@ -59,11 +57,24 @@ export async function POST(request: Request) {
     }
 
     const supabase = getAdminSupabase();
-    const { error } = await supabase.from('site_content').upsert({
-      id: PORTAL_TICKER_ROW_ID,
-      imat_ticker_config: config,
-      updated_at: new Date().toISOString(),
-    });
+    const { data: existing } = await supabase
+      .from('site_content')
+      .select('imat_ticker_config')
+      .eq('id', 1)
+      .maybeSingle();
+
+    const mergedImatTicker = {
+      ...(existing?.imat_ticker_config || {}),
+      portalTicker: config,
+    };
+
+    const { error } = await supabase
+      .from('site_content')
+      .update({
+        imat_ticker_config: mergedImatTicker,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', 1);
 
     if (error) {
       return NextResponse.json({ success: false, error: error.message }, { status: 500 });

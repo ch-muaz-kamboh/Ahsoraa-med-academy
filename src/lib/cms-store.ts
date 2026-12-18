@@ -1112,12 +1112,12 @@ export function updateImatTickerConfig(config: PortalTickerConfig) {
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent('ahsora_cms_imat_ticker_updated', { detail: config }));
     const supabase = createClient();
-    supabase.from('site_content').upsert({
-      id: 1,
-      imat_ticker_config: config,
+    const portalTicker = getPortalTickerConfig();
+    supabase.from('site_content').update({
+      imat_ticker_config: { ...config, portalTicker },
       updated_at: new Date().toISOString(),
-    }).then(({ error }) => {
-      if (error) console.warn('Supabase IMAT ticker upsert notice:', error.message);
+    }).eq('id', 1).then(({ error }) => {
+      if (error) console.warn('Supabase IMAT ticker update notice:', error.message);
     });
   }
 }
