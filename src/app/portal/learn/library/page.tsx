@@ -53,7 +53,7 @@ export default function StudentLibraryPage() {
             setResolvedSizes((prev) => ({ ...prev, [item.id]: Number(cl) }));
           }
         }
-      } catch {}
+      } catch { }
     });
 
     return () => {
@@ -63,6 +63,23 @@ export default function StudentLibraryPage() {
 
   const isResourceReadOnly = (res: LibraryResource | null) =>
     Boolean(res && (res.allowDownload === false || res.accessMode === 'read_only'));
+
+  const getGoogleDriveId = (url: string): string | null => {
+    if (!url) return null;
+    const m1 = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i);
+    if (m1) return m1[1];
+    const m2 = url.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/i);
+    if (m2) return m2[1];
+    const m3 = url.match(/drive\.google\.com\/uc\?.*id=([a-zA-Z0-9_-]+)/i);
+    if (m3) return m3[1];
+    return null;
+  };
+
+  const getDownloadUrl = (url: string): string => {
+    const driveId = getGoogleDriveId(url);
+    if (driveId) return `https://drive.google.com/uc?export=download&id=${driveId}`;
+    return url;
+  };
 
   // Convert data: URLs to temporary in-memory Blob URLs so large PDFs never hit 414 URI Too Long
   useEffect(() => {
@@ -461,8 +478,10 @@ export default function StudentLibraryPage() {
                         <span>Read Online</span>
                       </button>
                       <a
-                        href={item.fileUrl}
-                        download
+                        href={getDownloadUrl(item.fileUrl)}
+                        target={getGoogleDriveId(item.fileUrl) ? '_blank' : undefined}
+                        rel={getGoogleDriveId(item.fileUrl) ? 'noopener noreferrer' : undefined}
+                        download={!getGoogleDriveId(item.fileUrl)}
                         style={{
                           display: 'flex',
                           alignItems: 'center',
@@ -587,8 +606,10 @@ export default function StudentLibraryPage() {
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                 {!isResourceReadOnly(viewingResource) && (
                   <a
-                    href={viewingResource.fileUrl}
-                    download
+                    href={getDownloadUrl(viewingResource.fileUrl)}
+                    target={getGoogleDriveId(viewingResource.fileUrl) ? '_blank' : undefined}
+                    rel={getGoogleDriveId(viewingResource.fileUrl) ? 'noopener noreferrer' : undefined}
+                    download={!getGoogleDriveId(viewingResource.fileUrl)}
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
@@ -641,6 +662,10 @@ export default function StudentLibraryPage() {
                 src={(() => {
                   const url = viewingResource.fileUrl;
                   const readOnly = isResourceReadOnly(viewingResource);
+                  const driveId = getGoogleDriveId(url);
+                  if (driveId) {
+                    return `https://drive.google.com/file/d/${driveId}/preview`;
+                  }
                   const isOfficeDoc = /\.(docx?|pptx?|xlsx?)(\?|$)/i.test(url);
                   if (url.startsWith('data:')) {
                     return `${safeBlobUrl || url}${readOnly ? '#toolbar=0&navpanes=0' : ''}`;

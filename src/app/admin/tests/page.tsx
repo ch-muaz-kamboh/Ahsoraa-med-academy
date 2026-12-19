@@ -840,7 +840,7 @@ export default function AdminTestsPage() {
             {tests.map((test) => {
               const isLive = liveSession?.test_id === test.id;
               const isScheduled = Boolean(test.unlockDate && new Date(test.unlockDate).getTime() > Date.now());
-              const maxScore = test.totalMarks || Number((test.questions.length * 1.5).toFixed(1));
+              const maxScore = Math.max(90, test.totalMarks || 0, Number((test.questions.length * 1.5).toFixed(1)));
               const passCutoff = test.passingMarks ?? Number((maxScore * ((test.passingPercentage || 50) / 100)).toFixed(1));
 
               return (
@@ -960,7 +960,7 @@ export default function AdminTestsPage() {
                         setEditTitle(test.title);
                         setEditDuration(test.durationMinutes);
                         setEditPassingPercentage(test.passingPercentage || 50);
-                        const curMax = test.totalMarks || Number((test.questions.length * 1.5).toFixed(1));
+                        const curMax = Math.max(90, test.totalMarks || 0, Number((test.questions.length * 1.5).toFixed(1)));
                         setEditPassingMarks(test.passingMarks ?? Number((curMax * ((test.passingPercentage || 50) / 100)).toFixed(1)));
                         setEditDifficulty(test.difficulty || 'medium');
                         setEditUnlockDate(test.unlockDate || '');
@@ -1889,7 +1889,7 @@ export default function AdminTestsPage() {
                     onChange={(e) => {
                       const val = Number(e.target.value);
                       setEditPassingMarks(val);
-                      const maxScore = editingTestSettings.totalMarks || (editingTestSettings.questions.length * 1.5);
+                      const maxScore = Math.max(90, editingTestSettings.totalMarks || 0, Number((editingTestSettings.questions.length * 1.5).toFixed(1)));
                       if (maxScore > 0) {
                         setEditPassingPercentage(Math.round((val / maxScore) * 100));
                       }
@@ -1917,7 +1917,7 @@ export default function AdminTestsPage() {
                     onChange={(e) => {
                       const val = Number(e.target.value);
                       setEditPassingPercentage(val);
-                      const maxScore = editingTestSettings.totalMarks || (editingTestSettings.questions.length * 1.5);
+                      const maxScore = Math.max(90, editingTestSettings.totalMarks || 0, Number((editingTestSettings.questions.length * 1.5).toFixed(1)));
                       setEditPassingMarks(Number((maxScore * (val / 100)).toFixed(1)));
                     }}
                     style={{

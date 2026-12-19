@@ -174,16 +174,12 @@ function StageCommentEditor({
   const handleChange = (val: string) => {
     setComment(val);
     setSaveStatus('idle');
-    // Debounced auto-save (750ms) so typing is 100% smooth without keystroke drops
+    // Do NOT auto-save/notify while typing — prevents sending a notification per word!
     if (timerRef.current) clearTimeout(timerRef.current);
-    timerRef.current = setTimeout(() => {
-      saveComment(val);
-    }, 750);
   };
 
   const handleBlur = () => {
-    if (timerRef.current) clearTimeout(timerRef.current);
-    saveComment(comment);
+    // Keep as draft until staff clicks Save / Send Note to Student
   };
 
   const handleManualSave = () => {
@@ -222,7 +218,6 @@ function StageCommentEditor({
         placeholder={placeholder}
         value={comment}
         onChange={(e) => handleChange(e.target.value)}
-        onBlur={handleBlur}
         style={{
           width: '100%',
           padding: '10px 12px',

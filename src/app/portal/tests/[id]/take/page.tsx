@@ -161,7 +161,19 @@ export default function TakeTestPage({
 
       if (!selected) {
         unansweredCount += 1;
-        // No score change for blank/skipped answers
+        // Also record skipped/unattempted questions so students can review them in Mistakes Notebook
+        mistakesBatch.push({
+          questionId: q.id,
+          questionText: q.questionText,
+          options: q.options,
+          correctOption: q.correctOption,
+          selectedOption: 'Unanswered (Skipped)',
+          explanation: q.explanation || 'Detailed step-by-step faculty explanation.',
+          source: 'CBT Mock',
+          testTitle: activeTest.title,
+          subject: subj,
+          topic: q.topic || '',
+        });
       } else if (selected === q.correctOption) {
         correctCount += 1;
         rawScore += 1.5; // +1.5 for correct

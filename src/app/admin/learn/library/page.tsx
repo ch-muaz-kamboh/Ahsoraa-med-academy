@@ -638,9 +638,12 @@ export default function AdminLibraryManagerPage() {
                   required
                   value={fileUrl}
                   onChange={(e) => setFileUrl(e.target.value)}
-                  placeholder="/files/ahsora-biology-high-yield-2026.pdf"
+                  placeholder="Paste Google Drive link or upload PDF (< 4.5 MB)"
                   style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #CBD5E1', marginTop: '8px' }}
                 />
+                <div style={{ fontSize: '0.74rem', color: '#475569', marginTop: '5px', lineHeight: 1.4 }}>
+                  💡 <strong>Tip for large books (5 MB – 100+ MB):</strong> Upload to Google Drive, set sharing to <em>&quot;Anyone with the link&quot;</em>, and paste the Drive link above. Students can read online &amp; download without using server storage!
+                </div>
                 {fileSizeBytes > 0 && (
                   <div style={{ fontSize: '0.78rem', color: '#059669', fontWeight: 700, marginTop: '6px' }}>
                     ✓ Detected File Size: {fileSizeBytes < 1024 * 1024 ? `${Math.max(1, Math.round(fileSizeBytes / 1024))} KB` : `${(fileSizeBytes / (1024 * 1024)).toFixed(2)} MB`}
