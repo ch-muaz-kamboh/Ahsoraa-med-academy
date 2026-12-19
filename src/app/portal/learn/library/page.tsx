@@ -26,6 +26,40 @@ export default function StudentLibraryPage() {
   const [selectedSubject, setSelectedSubject] = useState<string>('all');
   const [viewingResource, setViewingResource] = useState<LibraryResource | null>(null);
   const [safeBlobUrl, setSafeBlobUrl] = useState<string | null>(null);
+  const [resolvedSizes, setResolvedSizes] = useState<Record<string, number>>({});
+
+  // Automatically resolve real file size for items with missing or legacy placeholder sizes
+  useEffect(() => {
+    let active = true;
+    const missing = libraryResources.filter(
+      (r) => (!r.fileSizeBytes || r.fileSizeBytes === 15000000) && !resolvedSizes[r.id] && r.fileUrl
+    );
+    if (missing.length === 0) return;
+
+    missing.forEach(async (item) => {
+      try {
+        if (item.fileUrl.startsWith('data:')) {
+          const b64 = item.fileUrl.split(',')[1] || '';
+          const approxBytes = Math.floor((b64.length * 3) / 4);
+          if (active && approxBytes > 0) {
+            setResolvedSizes((prev) => ({ ...prev, [item.id]: approxBytes }));
+          }
+          return;
+        }
+        if (/^https?:\/\//i.test(item.fileUrl)) {
+          const res = await fetch(item.fileUrl, { method: 'HEAD' });
+          const cl = res.headers.get('content-length');
+          if (active && cl && Number(cl) > 0) {
+            setResolvedSizes((prev) => ({ ...prev, [item.id]: Number(cl) }));
+          }
+        }
+      } catch {}
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [libraryResources, resolvedSizes]);
 
   const isResourceReadOnly = (res: LibraryResource | null) =>
     Boolean(res && (res.allowDownload === false || res.accessMode === 'read_only'));
@@ -355,7 +389,7 @@ export default function StudentLibraryPage() {
 
                   {/* File Info */}
                   <div style={{ display: 'flex', gap: '16px', fontSize: '0.8125rem', color: '#475569', marginBottom: '20px', flexWrap: 'wrap' }}>
-                    {item.pagesCount && (
+                    {Boolean(item.pagesCount && item.pagesCount > 0) && (
                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                         <FileText size={14} color="#10B981" />
                         <span>{item.pagesCount} pages</span>
@@ -363,14 +397,8 @@ export default function StudentLibraryPage() {
                     )}
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                       <HardDrive size={14} color="#10B981" />
-                      <span>{formatFileSize(item.fileSizeBytes)}</span>
+                      <span>{formatFileSize(resolvedSizes[item.id] || item.fileSizeBytes)}</span>
                     </div>
-                    {item.downloadCount !== undefined && !isReadOnly && (
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <Download size={14} color="#10B981" />
-                        <span>{item.downloadCount} downloads</span>
-                      </div>
-                    )}
                   </div>
                 </div>
 
