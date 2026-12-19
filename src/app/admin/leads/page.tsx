@@ -274,29 +274,31 @@ export default function AdminLeadsPage() {
           }
         });
 
-        // Merge inquiries
+        // Merge inquiries (sorted newest first)
         if (remoteInquiries.length > 0) {
           setInquiries((prev) => {
             const merged = [...prev];
             remoteInquiries.forEach((ri) => {
               if (!merged.some((m) => m.email.toLowerCase() === ri.email.toLowerCase() && m.message === ri.message)) {
-                merged.unshift(ri);
+                merged.push(ri);
               }
             });
+            merged.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
             localStorage.setItem('ahsora_contact_inquiries', JSON.stringify(merged));
             return merged;
           });
         }
 
-        // Merge subscribers
+        // Merge subscribers (sorted newest first)
         if (remoteSubscribers.length > 0) {
           setSubscribers((prev) => {
             const merged = [...prev];
             remoteSubscribers.forEach((rs) => {
               if (!merged.some((m) => m.email.toLowerCase() === rs.email.toLowerCase())) {
-                merged.unshift(rs);
+                merged.push(rs);
               }
             });
+            merged.sort((a, b) => new Date(b.subscribedAt).getTime() - new Date(a.subscribedAt).getTime());
             localStorage.setItem('ahsora_subscribers', JSON.stringify(merged));
             return merged;
           });

@@ -25,9 +25,35 @@ export default function StudentLibraryPage() {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedSubject, setSelectedSubject] = useState<string>('all');
   const [viewingResource, setViewingResource] = useState<LibraryResource | null>(null);
+  const [safeBlobUrl, setSafeBlobUrl] = useState<string | null>(null);
 
   const isResourceReadOnly = (res: LibraryResource | null) =>
     Boolean(res && (res.allowDownload === false || res.accessMode === 'read_only'));
+
+  // Convert data: URLs to temporary in-memory Blob URLs so large PDFs never hit 414 URI Too Long
+  useEffect(() => {
+    if (!viewingResource?.fileUrl || !viewingResource.fileUrl.startsWith('data:')) {
+      setSafeBlobUrl(null);
+      return;
+    }
+    let objectUrl: string | null = null;
+    try {
+      const parts = viewingResource.fileUrl.split(',');
+      const mimeMatch = parts[0].match(/:(.*?);/);
+      const mime = mimeMatch ? mimeMatch[1] : 'application/pdf';
+      const bstr = atob(parts[1] || '');
+      const u8arr = new Uint8Array(bstr.length);
+      for (let i = 0; i < bstr.length; i++) u8arr[i] = bstr.charCodeAt(i);
+      const blob = new Blob([u8arr], { type: mime });
+      objectUrl = URL.createObjectURL(blob);
+      setSafeBlobUrl(objectUrl);
+    } catch {
+      setSafeBlobUrl(null);
+    }
+    return () => {
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [viewingResource]);
 
   // Block Save/Print keyboard shortcuts while viewing a Read-Only resource
   useEffect(() => {
@@ -576,9 +602,11 @@ export default function StudentLibraryPage() {
             >
               <iframe
                 src={
-                  isResourceReadOnly(viewingResource)
-                    ? `/api/library/view?url=${encodeURIComponent(viewingResource.fileUrl)}&readOnly=1#toolbar=0&navpanes=0`
-                    : viewingResource.fileUrl
+                  viewingResource.fileUrl.startsWith('data:')
+                    ? `${safeBlobUrl || viewingResource.fileUrl}${isResourceReadOnly(viewingResource) ? '#toolbar=0&navpanes=0' : ''}`
+                    : isResourceReadOnly(viewingResource)
+                      ? `/api/library/view?url=${encodeURIComponent(viewingResource.fileUrl)}&readOnly=1#toolbar=0&navpanes=0`
+                      : viewingResource.fileUrl
                 }
                 sandbox={isResourceReadOnly(viewingResource) ? 'allow-scripts allow-same-origin' : undefined}
                 title={viewingResource.title}

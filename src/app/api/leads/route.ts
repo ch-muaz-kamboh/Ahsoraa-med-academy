@@ -70,7 +70,7 @@ export async function POST(request: Request) {
         {
           name,
           email,
-          phone: body?.phone || null,
+          phone: (body?.phone || '').trim() || 'Not provided',
           target_exam: body?.target_exam || body?.targetExam || 'IMAT 2027',
           target_country: body?.target_country || body?.targetCountry || 'Italy',
           academic_background: academicBackground,

@@ -20,6 +20,20 @@ export async function GET(request: Request) {
       );
     }
 
+    // Support data: URLs directly (decode base64 into inline binary stream)
+    const dataMatch = fileUrl.match(/^data:([^;]+);base64,(.+)$/i);
+    if (dataMatch) {
+      const contentType = dataMatch[1] || 'application/pdf';
+      const buffer = Buffer.from(dataMatch[2], 'base64');
+      const headers = new Headers();
+      headers.set('Content-Type', contentType);
+      headers.set('Content-Disposition', 'inline');
+      headers.set('X-Content-Type-Options', 'nosniff');
+      headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+      headers.set('Pragma', 'no-cache');
+      return new NextResponse(buffer, { status: 200, headers });
+    }
+
     // Only allow proxying valid http(s) URLs or local relative paths
     let targetUrl = fileUrl;
     if (fileUrl.startsWith('/')) {
