@@ -105,7 +105,7 @@ export default function AdminLibraryManagerPage() {
     setCategory(item.category);
     setSubject(item.subject);
     setFileUrl(item.fileUrl);
-    setFileSizeBytes(item.fileSizeBytes || 0);
+    setFileSizeBytes(item.fileSizeBytes && item.fileSizeBytes !== 15000000 ? item.fileSizeBytes : 0);
     setPagesCount(item.pagesCount || 0);
     setAuthorOrSource(item.authorOrSource || '');
     setDescription(item.description || '');
@@ -641,6 +641,12 @@ export default function AdminLibraryManagerPage() {
                   placeholder="/files/ahsora-biology-high-yield-2026.pdf"
                   style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #CBD5E1', marginTop: '8px' }}
                 />
+                {fileSizeBytes > 0 && (
+                  <div style={{ fontSize: '0.78rem', color: '#059669', fontWeight: 700, marginTop: '6px' }}>
+                    ✓ Detected File Size: {fileSizeBytes < 1024 * 1024 ? `${Math.max(1, Math.round(fileSizeBytes / 1024))} KB` : `${(fileSizeBytes / (1024 * 1024)).toFixed(2)} MB`}
+                    {pagesCount > 0 ? ` • ${pagesCount} Pages` : ''}
+                  </div>
+                )}
               </div>
 
               {/* Student Access Permission: Downloadable vs Read-Only */}

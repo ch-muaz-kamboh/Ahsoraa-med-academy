@@ -82,7 +82,7 @@ export default function StudentLibraryPage() {
   });
 
   const formatFileSize = (bytes?: number) => {
-    if (!bytes) return 'PDF Document';
+    if (!bytes || bytes === 15000000) return 'Digital Document';
     if (bytes < 1024 * 1024) {
       return `${Math.max(1, Math.round(bytes / 1024))} KB`;
     }
