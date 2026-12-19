@@ -83,6 +83,9 @@ export default function StudentLibraryPage() {
 
   const formatFileSize = (bytes?: number) => {
     if (!bytes) return 'PDF Document';
+    if (bytes < 1024 * 1024) {
+      return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+    }
     const mb = bytes / (1024 * 1024);
     return `${mb.toFixed(1)} MB`;
   };

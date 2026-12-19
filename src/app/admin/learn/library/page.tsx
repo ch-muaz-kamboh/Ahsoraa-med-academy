@@ -78,6 +78,7 @@ export default function AdminLibraryManagerPage() {
   const [category, setCategory] = useState<LibraryResource['category']>('Book');
   const [subject, setSubject] = useState('Biology');
   const [fileUrl, setFileUrl] = useState('');
+  const [fileSizeBytes, setFileSizeBytes] = useState<number>(0);
   const [pagesCount, setPagesCount] = useState(150);
   const [authorOrSource, setAuthorOrSource] = useState('Ahsora Medical Faculty');
   const [description, setDescription] = useState('');
@@ -90,6 +91,7 @@ export default function AdminLibraryManagerPage() {
     setCategory('Book');
     setSubject('Biology');
     setFileUrl('/files/ahsora-high-yield-notes.pdf');
+    setFileSizeBytes(0);
     setPagesCount(120);
     setAuthorOrSource('Ahsora Medical Faculty');
     setDescription('');
@@ -103,6 +105,7 @@ export default function AdminLibraryManagerPage() {
     setCategory(item.category);
     setSubject(item.subject);
     setFileUrl(item.fileUrl);
+    setFileSizeBytes(item.fileSizeBytes || 0);
     setPagesCount(item.pagesCount || 100);
     setAuthorOrSource(item.authorOrSource || '');
     setDescription(item.description || '');
@@ -118,6 +121,7 @@ export default function AdminLibraryManagerPage() {
         category,
         subject,
         fileUrl,
+        ...(fileSizeBytes > 0 ? { fileSizeBytes } : {}),
         pagesCount: Number(pagesCount),
         authorOrSource,
         description,
@@ -130,7 +134,7 @@ export default function AdminLibraryManagerPage() {
         category,
         subject,
         fileUrl,
-        fileSizeBytes: 15000000,
+        fileSizeBytes: fileSizeBytes > 0 ? fileSizeBytes : undefined,
         pagesCount: Number(pagesCount),
         authorOrSource,
         description,
@@ -612,6 +616,7 @@ export default function AdminLibraryManagerPage() {
                           const json = await res.json();
                           if (res.ok && json.success && json.url) {
                             setFileUrl(json.url);
+                            setFileSizeBytes(json.sizeBytes || file.size);
                           } else {
                             alert('Upload failed: ' + (json.error || 'Unknown error'));
                           }
