@@ -604,15 +604,21 @@ export default function StudentLibraryPage() {
               onContextMenu={isResourceReadOnly(viewingResource) ? (e) => e.preventDefault() : undefined}
             >
               <iframe
-                src={
-                  viewingResource.fileUrl.startsWith('data:')
-                    ? `${safeBlobUrl || viewingResource.fileUrl}${isResourceReadOnly(viewingResource) ? '#toolbar=0&navpanes=0' : ''}`
-                    : viewingResource.fileUrl.startsWith('blob:')
-                      ? `${viewingResource.fileUrl}${isResourceReadOnly(viewingResource) ? '#toolbar=0&navpanes=0' : ''}`
-                      : isResourceReadOnly(viewingResource)
-                        ? `/api/library/view?url=${encodeURIComponent(viewingResource.fileUrl)}&readOnly=1#toolbar=0&navpanes=0`
-                        : viewingResource.fileUrl
-                }
+                src={(() => {
+                  const url = viewingResource.fileUrl;
+                  const readOnly = isResourceReadOnly(viewingResource);
+                  const isOfficeDoc = /\.(docx?|pptx?|xlsx?)(\?|$)/i.test(url);
+                  if (url.startsWith('data:')) {
+                    return `${safeBlobUrl || url}${readOnly ? '#toolbar=0&navpanes=0' : ''}`;
+                  }
+                  if (url.startsWith('blob:')) {
+                    return `${url}${readOnly ? '#toolbar=0&navpanes=0' : ''}`;
+                  }
+                  if (isOfficeDoc && /^https?:\/\//i.test(url)) {
+                    return `https://docs.google.com/gview?url=${encodeURIComponent(url)}&embedded=true`;
+                  }
+                  return `/api/library/view?url=${encodeURIComponent(url)}${readOnly ? '&readOnly=1#toolbar=0&navpanes=0' : ''}`;
+                })()}
                 title={viewingResource.title}
                 style={{
                   width: '100%',

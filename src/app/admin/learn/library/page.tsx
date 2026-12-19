@@ -79,7 +79,7 @@ export default function AdminLibraryManagerPage() {
   const [subject, setSubject] = useState('Biology');
   const [fileUrl, setFileUrl] = useState('');
   const [fileSizeBytes, setFileSizeBytes] = useState<number>(0);
-  const [pagesCount, setPagesCount] = useState(150);
+  const [pagesCount, setPagesCount] = useState(0);
   const [authorOrSource, setAuthorOrSource] = useState('Ahsora Medical Faculty');
   const [description, setDescription] = useState('');
   const [allowDownload, setAllowDownload] = useState(true);
@@ -90,9 +90,9 @@ export default function AdminLibraryManagerPage() {
     setTitle('');
     setCategory('Book');
     setSubject('Biology');
-    setFileUrl('/files/ahsora-high-yield-notes.pdf');
+    setFileUrl('');
     setFileSizeBytes(0);
-    setPagesCount(120);
+    setPagesCount(0);
     setAuthorOrSource('Ahsora Medical Faculty');
     setDescription('');
     setAllowDownload(true);
@@ -106,7 +106,7 @@ export default function AdminLibraryManagerPage() {
     setSubject(item.subject);
     setFileUrl(item.fileUrl);
     setFileSizeBytes(item.fileSizeBytes || 0);
-    setPagesCount(item.pagesCount || 100);
+    setPagesCount(item.pagesCount || 0);
     setAuthorOrSource(item.authorOrSource || '');
     setDescription(item.description || '');
     setAllowDownload(item.allowDownload !== false);
@@ -617,6 +617,9 @@ export default function AdminLibraryManagerPage() {
                           if (res.ok && json.success && json.url) {
                             setFileUrl(json.url);
                             setFileSizeBytes(json.sizeBytes || file.size);
+                            if (json.pagesCount && json.pagesCount > 0) {
+                              setPagesCount(json.pagesCount);
+                            }
                           } else {
                             alert('Upload failed: ' + (json.error || 'Unknown error'));
                           }

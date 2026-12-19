@@ -132,16 +132,16 @@ interface AppContextType {
     firstNameOrMeta?:
       | string
       | {
-          selectedPackage?: string;
-          packagePrice?: string;
-          fullName?: string;
-          country?: string;
-          phone?: string;
-          whatsappNumber?: string;
-          address?: string;
-          ama_id?: string;
-          id?: string;
-        },
+        selectedPackage?: string;
+        packagePrice?: string;
+        fullName?: string;
+        country?: string;
+        phone?: string;
+        whatsappNumber?: string;
+        address?: string;
+        ama_id?: string;
+        id?: string;
+      },
     lastNameArg?: string,
     metadataArg?: {
       selectedPackage?: string;
@@ -220,7 +220,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         const parsed = JSON.parse(saved);
         return { ...mockCurrentUser, ...parsed };
       }
-    } catch {}
+    } catch { }
     return mockCurrentUser;
   });
   const getZeroedCoursesForStudent = (emailLower: string): Course[] => {
@@ -232,7 +232,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed)) completedIds = new Set(parsed);
         }
-      } catch {}
+      } catch { }
     }
     return mockCourses.map((c) => {
       let totalLessons = 0;
@@ -430,24 +430,24 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           });
           setStaffAccounts(merged);
         }
-      } catch {}
+      } catch { }
 
       if (e && 'key' in e) {
         const se = e as StorageEvent;
         if (se.key === 'ahsora_staffQuestions' && se.newValue) {
           try {
             setStaffQuestions(JSON.parse(se.newValue));
-          } catch {}
+          } catch { }
         }
         if (se.key === 'ahsora_local_doubts' && se.newValue) {
           try {
             setDoubts(JSON.parse(se.newValue));
-          } catch {}
+          } catch { }
         }
         if (se.key === 'ahsora_elite_students' && se.newValue) {
           try {
             setEliteStudents(JSON.parse(se.newValue));
-          } catch {}
+          } catch { }
         }
       }
     };
@@ -496,7 +496,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('ahsora_schedules');
       if (saved) {
-        try { return JSON.parse(saved); } catch (e) {}
+        try { return JSON.parse(saved); } catch (e) { }
       }
     }
     return mockSchedules;
@@ -506,7 +506,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('ahsora_lectures');
       if (saved) {
-        try { return JSON.parse(saved); } catch (e) {}
+        try { return JSON.parse(saved); } catch (e) { }
       }
     }
     return mockRecordedLectures;
@@ -516,7 +516,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('ahsora_library');
       if (saved) {
-        try { return JSON.parse(saved); } catch (e) {}
+        try { return JSON.parse(saved); } catch (e) { }
       }
     }
     return mockLibraryResources;
@@ -543,7 +543,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             }
           }
         }
-      } catch (e) {}
+      } catch (e) { }
     }
     return [];
   });
@@ -812,7 +812,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
                 currentEmail = (p.email || '').toLowerCase().trim();
                 currentId = p.id || '';
               }
-            } catch {}
+            } catch { }
           }
           const mEmail = (payload.new.student_email || '').toLowerCase().trim();
           const mId = payload.new.student_id || '';
@@ -948,7 +948,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               });
             }
           }
-        } catch {}
+        } catch { }
         setStudentMistakes(localMistakes);
       }
     }
@@ -981,7 +981,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
                 allExisting.forEach((a) => { if (a?.id) globalMap.set(a.id, a); });
                 merged.forEach((a) => { if (a?.id) globalMap.set(a.id, a); });
                 localStorage.setItem('ahsora_all_mock_attempts', JSON.stringify(Array.from(globalMap.values()).slice(0, 500)));
-              } catch {}
+              } catch { }
               return merged;
             });
           }
@@ -1001,7 +1001,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               );
               try {
                 localStorage.setItem(`ahsora_mistakes_${emailLower}`, JSON.stringify(merged));
-              } catch {}
+              } catch { }
               return merged;
             });
           }
@@ -1027,7 +1027,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             );
             try {
               localStorage.setItem(`ahsora_completed_lessons_${emailLower}`, JSON.stringify(json.completedLessons));
-            } catch {}
+            } catch { }
           }
         })
         .catch((err) => {
@@ -1203,6 +1203,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (item.category) payload.category = item.category;
       if (item.subject) payload.subject = item.subject;
       if (item.fileUrl) payload.file_url = item.fileUrl;
+      if (item.fileSizeBytes !== undefined) payload.file_size_bytes = item.fileSizeBytes;
       if (item.pagesCount !== undefined) payload.pages_count = item.pagesCount;
       if (item.authorOrSource !== undefined) payload.author_or_source = item.authorOrSource;
       if (item.description !== undefined || item.allowDownload !== undefined) {
@@ -1387,7 +1388,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               }
             });
           }
-        } catch (e) {}
+        } catch (e) { }
       }
 
       const q = studentIdOrEmail.toLowerCase().trim();
@@ -1455,13 +1456,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               updated.unshift(newElite);
             }
           }
-        } catch (e) {}
+        } catch (e) { }
       }
 
       if (typeof window !== 'undefined') {
         try {
           localStorage.setItem('ahsora_elite_students', JSON.stringify(updated));
-        } catch (e) {}
+        } catch (e) { }
       }
       return updated;
     });
@@ -1476,8 +1477,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           stageKey: stage,
           stageData: statusOrData,
         }),
-      }).catch(() => {});
-    } catch {}
+      }).catch(() => { });
+    } catch { }
   };
 
   const startLiveTest = (testId: string, testTitle: string) => {
@@ -1516,16 +1517,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     firstNameOrMeta?:
       | string
       | {
-          selectedPackage?: string;
-          packagePrice?: string;
-          fullName?: string;
-          country?: string;
-          phone?: string;
-          whatsappNumber?: string;
-          address?: string;
-          ama_id?: string;
-          id?: string;
-        },
+        selectedPackage?: string;
+        packagePrice?: string;
+        fullName?: string;
+        country?: string;
+        phone?: string;
+        whatsappNumber?: string;
+        address?: string;
+        ama_id?: string;
+        id?: string;
+      },
     lastNameArg?: string,
     metadataArg?: {
       selectedPackage?: string;
@@ -1598,7 +1599,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             }
           }
         }
-      } catch {}
+      } catch { }
 
       // 2. Check if student email is in ahsora_elite_students
       if (!userPkg) {
@@ -1617,7 +1618,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               }
             }
           }
-        } catch {}
+        } catch { }
       }
 
       // 3. Check ahsora_currentUser
@@ -1635,7 +1636,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             if (!userId && parsed.id) userId = parsed.id;
           }
         }
-      } catch {}
+      } catch { }
 
       // 4. Check recent registration
       try {
@@ -1657,7 +1658,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             }
           }
         }
-      } catch {}
+      } catch { }
     }
 
     const matchedPkg = getPackageByIdOrName(userPkg || 'Ahsora IMAT Ascend');
@@ -1692,7 +1693,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             });
             localStorage.setItem('ahsora_elite_students', JSON.stringify(eliteList));
           }
-        } catch {}
+        } catch { }
       } else {
         try {
           const eliteStr = localStorage.getItem('ahsora_elite_students');
@@ -1703,7 +1704,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               localStorage.setItem('ahsora_elite_students', JSON.stringify(eliteList));
             }
           }
-        } catch {}
+        } catch { }
       }
     }
 
@@ -1737,9 +1738,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           setStudentMistakes(
             Array.isArray(parsed)
               ? parsed.filter((m: any) => {
-                  const mEm = (m.studentEmail || m.student_email || '').toLowerCase().trim();
-                  return !mEm || mEm === rawEmail;
-                })
+                const mEm = (m.studentEmail || m.student_email || '').toLowerCase().trim();
+                return !mEm || mEm === rawEmail;
+              })
               : []
           );
         } catch {
@@ -1805,7 +1806,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const addDocument = (docData: Omit<StudentDocument, 'id' | 'uploadedAt' | 'version'>) => {
     const docId = `doc-${Date.now()}`;
     if (docData.fileDataUrl) {
-      saveDocumentFile(docId, docData.fileDataUrl).catch(() => {});
+      saveDocumentFile(docId, docData.fileDataUrl).catch(() => { });
     }
     const newDoc: StudentDocument = {
       ...docData,
@@ -1821,18 +1822,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       prev.map((d) =>
         d.id === id
           ? {
-              ...d,
-              status,
-              rejectionReason: note || d.rejectionReason,
-              reviewedBy: 'Staff Reviewer',
-            }
+            ...d,
+            status,
+            rejectionReason: note || d.rejectionReason,
+            reviewedBy: 'Staff Reviewer',
+          }
           : d
       )
     );
   };
 
   const deleteDocument = (id: string) => {
-    deleteDocumentFile(id).catch(() => {});
+    deleteDocumentFile(id).catch(() => { });
     setDocuments((prev) => prev.filter((d) => d.id !== id));
   };
 
@@ -1864,7 +1865,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         const allList: TestAttempt[] = rawAll ? JSON.parse(rawAll) : [];
         const mergedAll = [taggedAttempt, ...allList.filter((a) => a.id !== taggedAttempt.id)];
         localStorage.setItem('ahsora_all_mock_attempts', JSON.stringify(mergedAll.slice(0, 500)));
-      } catch {}
+      } catch { }
     }
     fetch('/api/student/sync', {
       method: 'POST',
@@ -1905,12 +1906,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           );
           try {
             localStorage.setItem(`ahsora_completed_lessons_${emailLower}`, JSON.stringify(completedIds));
-          } catch {}
+          } catch { }
           fetch('/api/student/sync', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ action: 'save_progress', email: emailLower, completedIds }),
-          }).catch(() => {});
+          }).catch(() => { });
         }
       }
 
@@ -1939,7 +1940,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       isActive: false,
       createdAt: new Date().toISOString(),
     };
-    
+
     setStaffAccounts((prev) => {
       const updated = [newAccount, ...prev];
       if (typeof window !== 'undefined') {
@@ -1966,7 +1967,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         permissions: newAccount.permissions,
         created_at: newAccount.createdAt,
       }).then();
-    } catch {}
+    } catch { }
 
     return { success: true, message: 'Registration submitted! Your account request is pending Admin approval.' };
   };
@@ -2015,7 +2016,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           if (!deletedList.includes(id)) deletedList.push(id);
           if (email && !deletedList.includes(email.toLowerCase())) deletedList.push(email.toLowerCase());
           localStorage.setItem('ahsora_deleted_staff_ids', JSON.stringify(deletedList));
-        } catch {}
+        } catch { }
         window.dispatchEvent(new Event('storage'));
         window.dispatchEvent(new CustomEvent('ahsora_staff_updated'));
       }
@@ -2072,14 +2073,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       prev.map((d) =>
         d.id === doubtId
           ? {
-              ...d,
-              status: 'resolved',
-              answer: answerText,
-              resolutionNote: answerText,
-              answeredAt: new Date().toISOString(),
-              facultyName: staffProfile.displayName || staffProfile.email || 'Assigned Faculty',
-              assignedMentorName: staffProfile.displayName || staffProfile.email || 'Assigned Faculty',
-            }
+            ...d,
+            status: 'resolved',
+            answer: answerText,
+            resolutionNote: answerText,
+            answeredAt: new Date().toISOString(),
+            facultyName: staffProfile.displayName || staffProfile.email || 'Assigned Faculty',
+            assignedMentorName: staffProfile.displayName || staffProfile.email || 'Assigned Faculty',
+          }
           : d
       )
     );
@@ -2196,7 +2197,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           if (typeof window !== 'undefined') {
             window.dispatchEvent(new Event('ahsora_qb_updated'));
           }
-        } catch (e) {}
+        } catch (e) { }
 
         // Async write to Supabase if connected
         try {
@@ -2208,7 +2209,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               console.log('Successfully saved approved staff question to Supabase!');
             }
           });
-        } catch (e) {}
+        } catch (e) { }
       }
 
       return updated;

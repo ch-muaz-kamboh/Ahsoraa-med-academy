@@ -31,6 +31,17 @@ export async function POST(request: Request) {
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
 
+    // Best-effort PDF page count detection
+    let detectedPages = 0;
+    if (ext === 'pdf' || file.type === 'application/pdf') {
+      try {
+        const matches = buffer.toString('latin1').match(/\/Type\s*\/Page(?![a-zA-Z])/g);
+        if (matches && matches.length > 0) {
+          detectedPages = matches.length;
+        }
+      } catch {}
+    }
+
     // Ensure bucket exists
     try {
       const { data: buckets } = await supabase.storage.listBuckets();
@@ -52,6 +63,7 @@ export async function POST(request: Request) {
         success: true,
         url: data.publicUrl,
         sizeBytes: file.size,
+        pagesCount: detectedPages,
       });
     }
 
@@ -63,6 +75,7 @@ export async function POST(request: Request) {
         success: true,
         url: `data:${mime};base64,${base64}`,
         sizeBytes: file.size,
+        pagesCount: detectedPages,
       });
     }
 
