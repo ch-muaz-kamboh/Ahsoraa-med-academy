@@ -116,7 +116,7 @@ export default function StudentLibraryPage() {
   });
 
   const formatFileSize = (bytes?: number) => {
-    if (!bytes || bytes === 15000000) return 'Digital Document';
+    if (!bytes || bytes === 15000000) return '';
     if (bytes < 1024 * 1024) {
       return `${Math.max(1, Math.round(bytes / 1024))} KB`;
     }
@@ -395,10 +395,16 @@ export default function StudentLibraryPage() {
                         <span>{item.pagesCount} pages</span>
                       </div>
                     )}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <HardDrive size={14} color="#10B981" />
-                      <span>{formatFileSize(resolvedSizes[item.id] || item.fileSizeBytes)}</span>
-                    </div>
+                    {(() => {
+                      const sizeLabel = formatFileSize(resolvedSizes[item.id] || item.fileSizeBytes);
+                      if (!sizeLabel) return null;
+                      return (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <HardDrive size={14} color="#10B981" />
+                          <span>{sizeLabel}</span>
+                        </div>
+                      );
+                    })()}
                   </div>
                 </div>
 
