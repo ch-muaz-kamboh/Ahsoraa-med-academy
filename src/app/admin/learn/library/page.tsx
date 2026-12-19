@@ -82,6 +82,7 @@ export default function AdminLibraryManagerPage() {
   const [authorOrSource, setAuthorOrSource] = useState('Ahsora Medical Faculty');
   const [description, setDescription] = useState('');
   const [allowDownload, setAllowDownload] = useState(true);
+  const [uploadingFile, setUploadingFile] = useState(false);
 
   const openNewModal = () => {
     setEditingId(null);
@@ -588,19 +589,36 @@ export default function AdminLibraryManagerPage() {
                       cursor: 'pointer',
                     }}
                   >
-                    <FileText size={16} /> Choose File from Computer
+                    <FileText size={16} /> {uploadingFile ? 'Uploading to Cloud...' : 'Choose File from Computer'}
                     <input
                       type="file"
                       accept=".pdf,.docx,.doc,.epub,.pptx"
+                      disabled={uploadingFile}
                       style={{ display: 'none' }}
-                      onChange={(e) => {
+                      onChange={async (e) => {
                         const file = e.target.files?.[0];
-                        if (file) {
-                          const localUrl = URL.createObjectURL(file);
-                          setFileUrl(localUrl);
-                          if (!title) {
-                            setTitle(file.name.replace(/\.[^/.]+$/, ""));
+                        if (!file) return;
+                        if (!title) {
+                          setTitle(file.name.replace(/\.[^/.]+$/, ''));
+                        }
+                        setUploadingFile(true);
+                        try {
+                          const fd = new FormData();
+                          fd.append('file', file);
+                          const res = await fetch('/api/admin/library/upload', {
+                            method: 'POST',
+                            body: fd,
+                          });
+                          const json = await res.json();
+                          if (res.ok && json.success && json.url) {
+                            setFileUrl(json.url);
+                          } else {
+                            alert('Upload failed: ' + (json.error || 'Unknown error'));
                           }
+                        } catch (err: any) {
+                          alert('Upload error: ' + (err?.message || 'Network error'));
+                        } finally {
+                          setUploadingFile(false);
                         }
                       }}
                     />

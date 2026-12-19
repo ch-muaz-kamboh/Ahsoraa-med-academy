@@ -604,9 +604,11 @@ export default function StudentLibraryPage() {
                 src={
                   viewingResource.fileUrl.startsWith('data:')
                     ? `${safeBlobUrl || viewingResource.fileUrl}${isResourceReadOnly(viewingResource) ? '#toolbar=0&navpanes=0' : ''}`
-                    : isResourceReadOnly(viewingResource)
-                      ? `/api/library/view?url=${encodeURIComponent(viewingResource.fileUrl)}&readOnly=1#toolbar=0&navpanes=0`
-                      : viewingResource.fileUrl
+                    : viewingResource.fileUrl.startsWith('blob:')
+                      ? `${viewingResource.fileUrl}${isResourceReadOnly(viewingResource) ? '#toolbar=0&navpanes=0' : ''}`
+                      : isResourceReadOnly(viewingResource)
+                        ? `/api/library/view?url=${encodeURIComponent(viewingResource.fileUrl)}&readOnly=1#toolbar=0&navpanes=0`
+                        : viewingResource.fileUrl
                 }
                 sandbox={isResourceReadOnly(viewingResource) ? 'allow-scripts allow-same-origin' : undefined}
                 title={viewingResource.title}
