@@ -610,7 +610,6 @@ export default function StudentLibraryPage() {
                         ? `/api/library/view?url=${encodeURIComponent(viewingResource.fileUrl)}&readOnly=1#toolbar=0&navpanes=0`
                         : viewingResource.fileUrl
                 }
-                sandbox={isResourceReadOnly(viewingResource) ? 'allow-scripts allow-same-origin' : undefined}
                 title={viewingResource.title}
                 style={{
                   width: '100%',
